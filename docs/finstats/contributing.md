@@ -296,11 +296,16 @@ The default Python tests use invented counters and local fixtures. To exercise D
 throwaway container from an already cached `alpine:3.22` image. It tests missing healthcheck/label metadata and removes
 only the container IDs it created; it does not start them or inspect an existing application's environment.
 
-The README graph is generated separately from a reviewed, sanitized public projection in
-`.github/idle-benchmark.json`. `python3 tools/make-benchmark-chart.py` updates the SVG and accessible image text;
-`python3 tools/make-benchmark-chart.py --check` detects stale output. It requires complete coverage, finite means,
-consistent UTC timing and the tested FinStats revision. CPU and memory use separate linear axes starting at zero.
-Keep raw samples and private deployment metadata outside that public input. The date, differing warm-up and caches,
+The README's single combined SVG is generated from reviewed, sanitized public idle and playback projections in
+`.github/idle-benchmark.json` and `.github/playback-benchmark.json`. `python3 tools/make-benchmark-chart.py` updates
+`.github/benchmark.svg` and its accessible README text/captions; `--check` detects stale output. Public format 2 requires
+complete coverage, observed version provenance, finite mean/P90/peak values and the tested FinStats revision. Original
+UTC labels are retained; whole-second endpoint precision allows a one-second difference from monotonic duration.
+Both scenarios share zero-based linear CPU and memory axes. Solid bars show mean, vertical ticks nearest-rank P90,
+and dots highest observed values. P90 is rank 27 of 30 valid CPU intervals and rank 28 of 31 readable memory endpoints
+for the default run. CPU peak is the highest ten-second interval average, not an instantaneous spike; RAM peak is the
+highest endpoint. Light defaults and a dark media palette work without `light-dark()` support. Keep raw samples,
+private deployment metadata and real media titles outside the public input. The date, differing warm-up and caches,
 unverified application versions and any stale image labels must remain documented beside the graph.
 
 ## Automated throwaway playback
