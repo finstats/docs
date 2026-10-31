@@ -271,6 +271,83 @@ Different hardware, uptime, caches, data and settings make this an **observation
 controlled version regression test. No CPU multiplier is applied across hosts. Include the generated caveats beside
 any README table and repeat the run to understand variability.
 
+The default Python tests use invented counters and local fixtures. To exercise Docker's actual metadata templates,
+`FINSTATS_BENCHMARK_DOCKER_TESTS=1 python3 -m unittest discover -s tools -p test_idle_benchmark.py` opts into a stopped
+throwaway container from an already cached `alpine:3.22` image. It tests missing healthcheck/label metadata and removes
+only the container IDs it created; it does not start them or inspect an existing application's environment.
+
+## Automated throwaway playback
+
+`tools/playback_benchmark.py` adds a real DirectPlay workload on **new disposable servers**. It never accepts an
+existing Jellyfin address or tracker container, so it cannot send playback reports to your household's server. This
+is separate from observing existing deployments with the idle sampler above.
+
+Requirements are Linux cgroup v2, Docker, Python 3.9 or newer, local ffmpeg with H.264/AAC encoding, and explicitly
+cached Jellyfin and FinStats images. Obtain the official Jellyfin image and build or obtain the FinStats image before
+running the tool. It uses `--pull=never` and does not fetch images itself. Choose the exact references you want to test:
+
+```sh
+python3 tools/playback_benchmark.py \
+  --jellyfin-image jellyfin/jellyfin:12.4 \
+  --finstats-image FinStats=finstats:latest \
+  --output /tmp/playback-comparison
+```
+
+The image reference in this example is an operator selection, not a recommendation to replace your installed server.
+The tool starts new instances using those images, not your existing containers. Repeat `--finstats-image LABEL=IMAGE`
+to compare locally cached FinStats versions at the same time. Each gets a fresh database and the same generated movie
+and user. `--streams 1` is the default; up to four separate client sessions are supported.
+
+The command generates a 320×180, 12 fps H.264/AAC test movie before measurement. It creates an internal Docker network,
+new Jellyfin and FinStats containers, private scratch mounts and a loopback HTTP forwarder to its own Jellyfin. No
+container port is exposed publicly and the internal network has no external route. Every created container has a
+2 CPU, 1 GiB RAM and 256 PID limit. It creates a generated user and movie library, waits for FinStats to read them,
+then settles for `--warmup 30` seconds. Current Authorization headers are used; setup readiness is checked separately
+from the early public status endpoint.
+
+Local ffmpeg clients fetch **actual movie bytes over Jellyfin HTTP and decode them in real time**. Playback positions
+come from ffmpeg progress. DirectPlay must be negotiated successfully; no transcoding is requested or claimed. Clients
+send start and periodic progress reports, pause by suspending the actual decoder at one third of the measurement
+window, resume after one sampling interval, then stop two intervals before the end. Those last intervals measure the
+stopped tail. The full-window mean therefore covers several phases, not steady active playback alone. Phase events
+and sample UTC timestamps let you inspect the individual periods.
+
+Defaults are a 300-second window, 10-second resource intervals and progress reports every five seconds. A short
+functional smoke uses the same real media and APIs:
+
+```sh
+python3 tools/playback_benchmark.py \
+  --jellyfin-image jellyfin/jellyfin:12.4 --finstats-image FinStats=finstats:latest \
+  --duration 24 --interval 2 --warmup 3 --progress-every 1 \
+  --output /tmp/playback-smoke
+```
+
+At least six resource intervals are required to fit play, pause, resume, stop and settling. Individual command and API
+timeouts are set with `--timeout`; startup/library readiness has its own `--startup-timeout` (180 seconds by default).
+Use `--ffmpeg /path/to/ffmpeg` if needed. Both tools have `--help`.
+
+The private output directory contains `scenario.json` (images, generated-media hash and size, phase schedule, decoded
+positions, aggregate history validation and completion status), `playback-events.jsonl` (actual client phase/progress
+events), `resources.json` (owned Docker IDs and label for cleanup diagnosis), and `resources/` with the idle sampler's
+raw JSONL, CSV, summary JSON and comparison. The top-level `comparison.md` states the playback workload and its limits.
+A successful run requires resource coverage, real decoded progress, completed phases and each FinStats database's
+closed play plus start/pause/resume/stop events. Failure keeps available evidence and exits unsuccessfully. A small
+smoke proves the harness works; it is not a publishable production performance comparison.
+
+Tracker totals exclude the disposable Jellyfin, local ffmpeg clients and loopback forwarder. Their CPU, I/O and cache
+cost can still influence the host. This tests a tiny fresh library with generated media, not your production data,
+transcoding, browser load or a realistic mix of many titles. Existing healthchecks and scheduled jobs stay enabled.
+Do not combine unrelated SSH idle samples with this workload and call them playback results. An external Jellystat or
+Streamystats stack must be separately provisioned against the **same disposable Jellyfin** before it is a comparable
+participant; this controller does not provision those stacks or reconfigure existing services.
+
+On completion, failure or Ctrl-C, the tool stops decoders, sends final stop reports where possible and removes only
+its captured Docker IDs after verifying its unique run label. Scratch credentials, media and databases are then removed.
+If cleanup fails, `scenario.json` names the retained scratch directory and cleanup issues. `resources.json` retains the
+run ID and exact container/network IDs so an interrupted run can be inspected and cleaned up manually. Before removing
+anything manually, verify its `no.finstats.playback-benchmark` label matches that run ID. No broad container-name or
+label deletion is performed automatically. SIGKILL or host failure cannot run cleanup.
+
 ## Rules for a change
 
 Short, because each one exists for a reason that has already cost somebody an evening:
