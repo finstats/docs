@@ -276,6 +276,13 @@ The default Python tests use invented counters and local fixtures. To exercise D
 throwaway container from an already cached `alpine:3.22` image. It tests missing healthcheck/label metadata and removes
 only the container IDs it created; it does not start them or inspect an existing application's environment.
 
+The README graph is generated separately from a reviewed, sanitized public projection in
+`.github/idle-benchmark.json`. `python3 tools/make-benchmark-chart.py` updates the SVG and accessible image text;
+`python3 tools/make-benchmark-chart.py --check` detects stale output. It requires complete coverage, finite means,
+consistent UTC timing and the tested FinStats revision. CPU and memory use separate linear axes starting at zero.
+Keep raw samples and private deployment metadata outside that public input. The date, differing warm-up and caches,
+unverified application versions and any stale image labels must remain documented beside the graph.
+
 ## Automated throwaway playback
 
 `tools/playback_benchmark.py` adds a real DirectPlay workload on **new disposable servers**. It never accepts an
