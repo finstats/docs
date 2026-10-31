@@ -302,8 +302,8 @@ The command generates a 320×180, 12 fps H.264/AAC test movie before measurement
 new Jellyfin and FinStats containers, private scratch mounts and a loopback HTTP forwarder to its own Jellyfin. No
 container port is exposed publicly and the internal network has no external route. Every created container has a
 2 CPU, 1 GiB RAM and 256 PID limit. It creates a generated user and movie library, waits for FinStats to read them,
-then settles for `--warmup 30` seconds. Current Authorization headers are used; setup readiness is checked separately
-from the early public status endpoint.
+then settles for `--warmup 30` seconds. Current Authorization headers are used. Setup waits for a complete server ID/version and an explicit unfinished
+wizard, then rereads identity after setup; an early partial public-status object is not readiness.
 
 Local ffmpeg clients fetch **actual movie bytes over Jellyfin HTTP and decode them in real time**. Playback positions
 come from ffmpeg progress. DirectPlay must be negotiated successfully; no transcoding is requested or claimed. Clients
@@ -341,9 +341,15 @@ Do not combine unrelated SSH idle samples with this workload and call them playb
 Streamystats stack must be separately provisioned against the **same disposable Jellyfin** before it is a comparable
 participant; this controller does not provision those stacks or reconfigure existing services.
 
-On completion, failure or Ctrl-C, the tool stops decoders, sends final stop reports where possible and removes only
+Run this on a trusted development host. Other local users can reach loopback ports, and ffmpeg's process arguments
+include the short-lived generated Jellyfin token. Docker receives credentials through a temporary 0600 env file that
+is removed after container creation; Docker administrators can still inspect a container's environment. Only this
+run's disposable credentials are used, and its scratch server and credentials are removed afterward.
+
+On completion, failure, Ctrl-C, SIGTERM or SIGHUP, the tool stops decoders, sends final stop reports where possible and removes only
 its captured Docker IDs after verifying its unique run label. Scratch credentials, media and databases are then removed.
-If cleanup fails, `scenario.json` names the retained scratch directory and cleanup issues. `resources.json` retains the
+If Docker or scratch cleanup fails, `scenario.json` still records the retained scratch directory and cleanup issues.
+Previous TERM/HUP signal handlers are restored when the command returns. `resources.json` retains the
 run ID and exact container/network IDs so an interrupted run can be inspected and cleaned up manually. Before removing
 anything manually, verify its `no.finstats.playback-benchmark` label matches that run ID. No broad container-name or
 label deletion is performed automatically. SIGKILL or host failure cannot run cleanup.
