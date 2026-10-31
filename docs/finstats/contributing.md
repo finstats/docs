@@ -301,7 +301,8 @@ The README's single combined SVG is generated from reviewed, sanitized public id
 `.github/benchmark.svg` and its accessible README text/captions; `--check` detects stale output. Public format 2 requires
 complete coverage, observed version provenance, finite mean/P90/peak values and the tested FinStats revision. Original
 UTC labels are retained; whole-second endpoint precision allows a one-second difference from monotonic duration.
-Both scenarios share zero-based linear CPU and memory axes. Solid bars show mean, vertical ticks nearest-rank P90,
+The single app-focused panel pairs idle/playback rows under CPU and RAM columns, with one complete theme background.
+Both scenarios must identify the same tested FinStats revision/application stacks and share zero-based axes. Solid bars show mean, vertical ticks nearest-rank P90,
 and dots highest observed values. P90 is rank 27 of 30 valid CPU intervals and rank 28 of 31 readable memory endpoints
 for the default run. CPU peak is the highest ten-second interval average, not an instantaneous spike; RAM peak is the
 highest endpoint. Light defaults and a dark media palette work without `light-dark()` support. Keep raw samples,
