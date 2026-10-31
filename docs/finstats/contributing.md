@@ -230,6 +230,13 @@ for OpenSSH options such as `IdentityFile`, `Port` or `ProxyJump`; quote a whole
 SSH config and options are trusted operator configuration and may execute commands just as a normal SSH invocation
 can. Password prompts are disabled; no host-key checks are disabled. Configure access before starting a run.
 
+For a deployment already playing media, add `--scenario playback`. This labels raw events, summary JSON, comparison
+heading and command output as playback instead of idle. It does not start a stream or query an application's API.
+Start and verify playback yourself before the window, record the observed stream count and play method in `--note`,
+and check them again after it. The scenario is operator-declared; avoid adding validation traffic inside the sampling
+window. With no option, `--scenario idle` is the default. Private film/user/device names belong only in local notes,
+never in public benchmark input or README captions.
+
 The defaults are `--duration 300 --interval 10 --timeout 5`: a baseline plus 30 interval endpoints, with a five-second
 limit for each host command. Duration must be an exact multiple of interval. Output must be a new directory; existing
 results are never overwritten. The directory is created with mode 0700 and its files with mode 0600. Ctrl-C preserves
