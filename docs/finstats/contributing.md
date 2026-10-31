@@ -303,7 +303,9 @@ new Jellyfin and FinStats containers, private scratch mounts and a loopback HTTP
 container port is exposed publicly and the internal network has no external route. Every created container has a
 2 CPU, 1 GiB RAM and 256 PID limit. It creates a generated user and movie library, waits for FinStats to read them,
 then settles for `--warmup 30` seconds. Current Authorization headers are used. Setup waits for a complete server ID/version and an explicit unfinished
-wizard, then rereads identity after setup; an early partial public-status object is not readiness.
+wizard, then rereads identity after setup; an early partial public-status object is not readiness. After adding the
+generated library it waits for the initial scan to become idle and requests a fresh scan, so an older in-flight scan
+cannot leave the new movie unread.
 
 Local ffmpeg clients fetch **actual movie bytes over Jellyfin HTTP and decode them in real time**. Playback positions
 come from ffmpeg progress. DirectPlay must be negotiated successfully; no transcoding is requested or claimed. Clients
