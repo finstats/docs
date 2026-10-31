@@ -275,7 +275,11 @@ FinStats `finstats --version`, Jellystat `/app/package.json`, Streamystats `/app
 PostgreSQL `postgres --version`. Bounded package reads retain only validated versions and provenance. There are no
 arbitrary probe commands or application requests. Use `--program NAME=finstats`, `jellystat` or `streamystats` to select
 the first container's app kind; `auto` is the default and `none` disables probing. Other components are inferred from
-known image names. A worker with no fixed source remains unavailable. Probing needs Docker exec permission.
+known image names. A worker with no fixed source remains unavailable. Probing needs Docker exec permission and the
+fixed `head` utility for package reads inside the image; a missing tool is reported as an unavailable source. Summary
+format 2 separates `version`, `version_provenance` and `operator_version_label`; the Markdown cell names the source.
+Malformed agent version metadata preserves the supplied label and partial artifacts, and collection deadlines include
+probe startup time.
 
 Version arguments are operator labels; observed versions take precedence in the summary, while the label is retained
 separately. Runtime CLI and application-package provenance are distinguished, and package versions are not proof of
