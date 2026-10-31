@@ -251,7 +251,10 @@ when its preceding CPU interval is invalid. If any stack member is missing, stac
 endpoint and CPU is unavailable for adjoining intervals. Restarts, replacements and counter resets also invalidate CPU
 intervals; the sampler never bridges those gaps. Two names resolving to one container invalidate stack totals.
 Missed endpoints are marked rather than sampled rapidly to catch up. Inspect reads are sequential within an endpoint;
-raw scheduling lag and read durations show sampling overhead.
+raw scheduling lag and read durations show sampling overhead. Cgroup paths must match the container's full ID.
+Each CPU counter has its own monotonic read timestamp. Stack counters use the mean member read timestamp as a
+representative endpoint, an estimate across sequential reads; CPU windows without overlap are unavailable. Inspect
+delays therefore do not stand in for counter-read times. Keep the raw read skew beside a published comparison.
 
 CPU is percent of **one logical core**, so 100% means one fully occupied core and a multithreaded stack can exceed 100%.
 The mean is weighted by covered seconds; the median and peak describe individual readable intervals. CPU seconds are
