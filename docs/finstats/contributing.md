@@ -270,7 +270,16 @@ a lower bound when any interval is unavailable. No valid CPU intervals means `n/
 `memory.stat anon`. Memory means and ranges include the baseline and every readable endpoint. MiB means 1,048,576
 bytes. Init-process RSS is retained only as context, not added up as stack memory.
 
-Version arguments are operator labels. Verify them against the retained image references, image IDs and available OCI
+Known images are probed for program versions **before the baseline**, with fixed read-only Docker exec commands:
+FinStats `finstats --version`, Jellystat `/app/package.json`, Streamystats `/app/apps/nextjs-app/package.json`, and
+PostgreSQL `postgres --version`. Bounded package reads retain only validated versions and provenance. There are no
+arbitrary probe commands or application requests. Use `--program NAME=finstats`, `jellystat` or `streamystats` to select
+the first container's app kind; `auto` is the default and `none` disables probing. Other components are inferred from
+known image names. A worker with no fixed source remains unavailable. Probing needs Docker exec permission.
+
+Version arguments are operator labels; observed versions take precedence in the summary, while the label is retained
+separately. Runtime CLI and application-package provenance are distinguished, and package versions are not proof of
+an immutable release tag. Verify them against the retained image references, image IDs and available OCI
 labels before publishing. Review artifacts before sharing: they include host and deployment metadata, even though the
 tool does not collect container environment variables or application data. Keep raw runs locally and publish only
 reviewed summaries. Fresh measurements need their own dates and context; historical runs are not current results.
