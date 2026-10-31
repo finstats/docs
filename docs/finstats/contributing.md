@@ -159,6 +159,115 @@ Things that trip people up:
 Tear down: `docker rm -f finstats-dev jellyfin-dev && docker network rm finstats-dev`, plus
 `docker volume rm jellyfin-dev-config jellyfin-dev-cache` and `data-dev/` for a clean slate.
 
+## Idle resource comparison
+
+The standalone `tools/idle_benchmark.py` command prepares an idle deployment comparison for the forthcoming 2.3.2.
+Run it from a FinStats source checkout with Python 3.9 or newer. Each measured host needs Linux with cgroup v2,
+Python 3.9 or newer, the Docker CLI and permission to inspect containers and read their host cgroups. SSH targets
+use OpenSSH and your usual config aliases, keys and known hosts. Nothing needs installing or copying on the remote
+host. The Docker daemon must run on the measured host through a Unix socket; remote Docker contexts, Docker Desktop
+VM cgroups and cgroup v1 are unsupported.
+
+Before sampling, let startup work settle, close browsers and check that no playback, import or library scan is running.
+Record those checks, the warm-up time, configuration differences and database sizes in your notes. The tool cannot
+prove a deployment is idle. It sends no application or API requests, does not restart anything, and leaves existing
+healthchecks, background jobs and real traffic enabled. Other workloads on a shared host can affect results.
+
+A local FinStats deployment and a remote Streamystats stack can be measured together:
+
+```sh
+python3 tools/idle_benchmark.py \
+  --target FinStats=local --container FinStats=finstats \
+  --target Streamystats=ssh:media-server \
+  --container Streamystats=streamystats \
+  --container Streamystats=streamystats-worker \
+  --container Streamystats=streamystats-db \
+  --note 'FinStats=Startup settled; no browser open; background jobs enabled' \
+  --output /tmp/idle-comparison
+```
+
+Replace the invented alias and container names with yours. List **every application, worker and database container**
+for each stack; there is no automatic Compose discovery. Add Jellystat in the same way, including PostgreSQL.
+An SSH FinStats deployment works with `--target FinStats=ssh:media-server`. Targets run concurrently, each beginning
+its window after its own connection and metadata setup; they do not start at exactly the same UTC instant.
+
+For repeat runs, save a JSON configuration outside the repository. `ssh` is omitted or `null` for a local target:
+
+```json
+{
+  "targets": [
+    {
+      "name": "FinStats local",
+      "containers": ["finstats"],
+      "version": "operator-verified version",
+      "notes": "Record uptime, database size, warm-up and activity checks here"
+    },
+    {
+      "name": "FinStats remote",
+      "ssh": "media-server",
+      "containers": ["finstats"],
+      "ssh_options": ["IdentityFile=/path/to/key", "Port=2222"],
+      "version": "operator-verified version"
+    },
+    {
+      "name": "Streamystats",
+      "ssh": "media-server",
+      "containers": ["streamystats", "streamystats-worker", "streamystats-db"],
+      "version": "operator-verified version"
+    }
+  ]
+}
+```
+
+```sh
+python3 tools/idle_benchmark.py --config /path/to/targets.json --output /tmp/idle-repeat-01
+python3 -m unittest discover -s tools -p test_idle_benchmark.py
+```
+
+CLI options can add targets to the config or append containers and SSH options to a named target. A repeated
+`--version NAME=VALUE` or `--note NAME=VALUE` replaces that label or note. Repeat `--ssh-option NAME=Key=Value`
+for OpenSSH options such as `IdentityFile`, `Port` or `ProxyJump`; quote a whole argument containing spaces.
+SSH config and options are trusted operator configuration and may execute commands just as a normal SSH invocation
+can. Password prompts are disabled; no host-key checks are disabled. Configure access before starting a run.
+
+The defaults are `--duration 300 --interval 10 --timeout 5`: a baseline plus 30 interval endpoints, with a five-second
+limit for each host command. Duration must be an exact multiple of interval. Output must be a new directory; existing
+results are never overwritten. The directory is created with mode 0700 and its files with mode 0600. Ctrl-C preserves
+received samples and writes partial summaries. The controller bounds collection time and reaps its children; a remote
+agent stops when its SSH input closes, after any bounded host command already in progress.
+
+Each run writes:
+
+- `samples.jsonl`: raw metadata and endpoints, including image references and IDs, OCI version/revision labels, container
+  start times, restart counts, cgroup identities, limits, CPU counters, memory counters and optional init-process RSS.
+- `samples.csv`: per-container and full-stack CPU deltas and memory bytes, with status and invalid interval reasons.
+- `summary.json`: timing, host metadata, operator version labels and notes, per-container and stack statistics, valid
+  coverage counts and collection issues.
+- `comparison.md`: a table ready for README review, followed by coverage, deployment notes and methodology caveats.
+
+Exit status is 0 only for a complete readable run, 1 for incomplete collection, 2 for invalid arguments or output errors,
+and 130 for interruption. Do not treat a failed target as zero usage. A readable memory endpoint remains useful even
+when its preceding CPU interval is invalid. If any stack member is missing, stack memory is unavailable for that
+endpoint and CPU is unavailable for adjoining intervals. Restarts, replacements and counter resets also invalidate CPU
+intervals; the sampler never bridges those gaps. Two names resolving to one container invalidate stack totals.
+Missed endpoints are marked rather than sampled rapidly to catch up. Inspect reads are sequential within an endpoint;
+raw scheduling lag and read durations show sampling overhead.
+
+CPU is percent of **one logical core**, so 100% means one fully occupied core and a multithreaded stack can exceed 100%.
+The mean is weighted by covered seconds; the median and peak describe individual readable intervals. CPU seconds are
+a lower bound when any interval is unavailable. No valid CPU intervals means `n/a`. Working set is
+`max(0, memory.current - memory.stat inactive_file)`, matching Docker's cgroup v2 cache subtraction; anonymous RAM is
+`memory.stat anon`. Memory means and ranges include the baseline and every readable endpoint. MiB means 1,048,576
+bytes. Init-process RSS is retained only as context, not added up as stack memory.
+
+Version arguments are operator labels. Verify them against the retained image references, image IDs and available OCI
+labels before publishing. Review artifacts before sharing: they include host and deployment metadata, even though the
+tool does not collect container environment variables or application data. Keep raw runs locally and publish only
+reviewed summaries. Fresh measurements need their own dates and context; historical runs are not current results.
+Different hardware, uptime, caches, data and settings make this an **observational deployment comparison**, not a
+controlled version regression test. No CPU multiplier is applied across hosts. Include the generated caveats beside
+any README table and repeat the run to understand variability.
+
 ## Rules for a change
 
 Short, because each one exists for a reason that has already cost somebody an evening:
