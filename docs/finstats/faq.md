@@ -56,12 +56,15 @@ to that one hostname and which a site on a neighbouring name cannot replace. Ser
 and run nothing you do not trust on the same hostname.
 
 Pages keep themselves current over a WebSocket (`/api/live`), so let the proxy pass upgrades on. Caddy and Traefik do
-it by themselves; nginx needs three lines in the `location`:
+it by themselves; nginx needs these lines in the `location` (the last two also tell FinStats which name and scheme the
+page was asked for, which decides its session cookie):
 
 ```nginx
 proxy_http_version 1.1;
 proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
 ```
 
 Without them FinStats still works: its pages ask every few seconds instead, as they did before 2.3.

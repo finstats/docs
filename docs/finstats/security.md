@@ -6,10 +6,10 @@ never stored or logged. FinStats then issues its own session: a random 256-bit t
 as a hash, sent as an `HttpOnly; SameSite=Lax` cookie. When the page signing in is on https the cookie is also `Secure`
 and is named `__Host-finstats_session`: such a cookie belongs to that one hostname, and a site on a neighbouring name
 cannot set one in its place. A session begun on https is never accepted under the plain name, and signing out ends every
-session the browser sent. For a request asked for at the public address in Settings when that is https (or one a proxy `FINSTATS_TRUST_PROXY`
-names says is `X-Forwarded-Proto: https`), the plain name is not accepted and a new session is an https one, however the
-sign-in arrived. Set the public address and let the proxy pass the `Host` on, since many proxies send no
-`X-Forwarded-Proto` unless told to. Reached over plain http at another address, inside the house, FinStats works as it
+session the browser sent. For a request asked for at the public address in Settings when that is https, or one any proxy says is
+`X-Forwarded-Proto: https` (believed from every proxy here, since it can only make the rule stricter), the plain name is
+not accepted and a new session is an https one, however the sign-in arrived. Set the public address and let the proxy pass
+the `Host` on (nginx: `proxy_set_header Host $host;`), since many proxies send no `X-Forwarded-Proto` unless told to. Reached over plain http at another address, inside the house, FinStats works as it
 always did. On plain http a browser sends the cookie to every port of the same host, so another web
 service on the machine FinStats runs on would receive it: give FinStats a hostname of its own on https.
 
@@ -242,3 +242,6 @@ queues instead.
   the final address instead.
 - **Certificates are verified.** A service with a self-signed certificate needs "Accept a self-signed certificate" switched on for that one
   connection; FinStats then does not verify who answers there. Plain `http://` on your own network needs no switch.
+  Since 2.3.3 the certificate authorities trusted are the image's own (`ca-certificates`) as well as the set built in,
+  so a private authority of your own can be trusted instead of switching checks off: mount a folder holding its PEM certificate (say at `/certs`)
+  and set `SSL_CERT_DIR=/etc/ssl/certs:/certs`.
