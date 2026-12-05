@@ -106,8 +106,8 @@ people somebody watched with; in the app a card does not even carry its owner's 
 you can revoke at any time under Dashboard → API Keys. It only reads: it never modifies your
 server and never starts a library scan, with one exception an administrator starts by hand. **Fetch missing portraits**
 (Settings → Tasks, since 2.4.0) asks Jellyfin, for each person in the library without a picture, for the first picture its
-providers offer and has Jellyfin download it, or refreshes that person (replacing nothing) when none is offered. A
-manager cannot start it, nothing schedules it, and it touches no other part of the server. Besides the library, the users, the sessions and the activity log, it asks one
+providers offer, or, when they offer none, the picture of a result of Jellyfin's own Identify search that carries the
+person's own provider id, and has Jellyfin download it. A download is the only change it makes. A manager cannot start it, nothing schedules it, and it touches no other part of the server. Besides the library, the users, the sessions and the activity log, it asks one
 thing about particular people: for somebody whose Jellyfin account limits what they see by parental rating, tags or
 unrated items, it reads `/Items?UserId=…` to learn which titles Jellyfin lists for them (ids only), after a library read
 and only when those limits have changed. The key is stored in `data/finstats.db`, so protect the

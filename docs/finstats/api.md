@@ -2177,8 +2177,10 @@ and 12 words of `q`.
 `people_images` in `/api/tasks`: `POST /api/tasks/people_images/run` → `202`. Only a Jellyfin administrator (`403` for a
 manager, whose `/api/tasks` says `"runnable": false` for it); never scheduled, so `"schedulable": false`. For each person
 in the library without a portrait, Jellyfin is asked for `GET /Items/{id}/RemoteImages?Type=Primary` and the first web
-address there is downloaded (`POST /Items/{id}/RemoteImages/Download?Type=Primary&ImageUrl=…`); a person with none
-offered is refreshed (`POST /Items/{id}/Refresh` with `ReplaceAllMetadata=false&ReplaceAllImages=false`). The task's
-message counts the downloaded, refreshed and unanswered people; it fails after five unanswered in a row before any was
+address there is downloaded (`POST /Items/{id}/RemoteImages/Download?Type=Primary&ImageUrl=…`). For a person with none
+offered, Jellyfin's Identify search is asked (`POST /Items/RemoteSearch/Person` with their name, which changes nothing)
+and the picture of a result carrying one of the person's own provider ids (read with `GET /Items?Ids=…&Fields=ProviderIds`)
+is downloaded the same way; a namesake's never is. The task's message counts the downloaded people, those with no
+picture anywhere, and the unanswered; it fails after five unanswered in a row before any was
 answered. `sync_changes` starts afterwards and brings the new portraits in. Audited as `task_run`. These are the only
 requests FinStats makes that change anything on Jellyfin, besides creating its API key during setup.
