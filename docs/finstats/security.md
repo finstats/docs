@@ -104,7 +104,10 @@ people somebody watched with; in the app a card does not even carry its owner's 
 
 **Talking to Jellyfin.** During setup FinStats creates its own API key, named `finstats`, which
 you can revoke at any time under Dashboard → API Keys. It only reads: it never modifies your
-server and never starts a library scan. Besides the library, the users, the sessions and the activity log, it asks one
+server and never starts a library scan, with one exception an administrator starts by hand. **Fetch missing portraits**
+(Settings → Tasks, since 2.4.0) asks Jellyfin, for each person in the library without a picture, for the first picture its
+providers offer and has Jellyfin download it, or refreshes that person (replacing nothing) when none is offered. A
+manager cannot start it, nothing schedules it, and it touches no other part of the server. Besides the library, the users, the sessions and the activity log, it asks one
 thing about particular people: for somebody whose Jellyfin account limits what they see by parental rating, tags or
 unrated items, it reads `/Items?UserId=…` to learn which titles Jellyfin lists for them (ids only), after a library read
 and only when those limits have changed. The key is stored in `data/finstats.db`, so protect the

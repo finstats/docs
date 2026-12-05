@@ -45,6 +45,11 @@ claims, a dub that covers two seasons and not the third, and titles Jellyfin nev
 what is fine on purpose, with a note; it comes back by itself if the files change. FinStats only reports: it never
 deletes, rescans or fixes anything.
 
+**Faces missing?** Some Jellyfin servers never attach a picture to people they saved long ago, and Jellyfin's own
+refresh does not help. Since 2.4.0 an administrator can run **Fetch missing portraits** under Settings → Tasks: FinStats
+asks Jellyfin to download a picture for every actor and director in your libraries who has none. It is the only thing
+FinStats ever changes on your server, and only when you press Run.
+
 ## Will it cope?
 **Server → Capacity** answers from what FinStats has already seen. The busiest moments on record: how many streams at
 once, how many of them transcoded, and whether Jellyfin used hardware for it (a history imported from Tautulli is
