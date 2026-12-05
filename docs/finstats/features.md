@@ -160,6 +160,15 @@ or all of them as a ZIP. A card never names anybody else: the people you watched
 the app and nowhere that leaves it. Publish your year on your public profile and anyone with the link
 sees the same cards. In December, when the year is ready, FinStats can tell you so.
 
+**Play your year.** Since 2.4.0 the recap also plays as a story you watch full screen, one idea at a time,
+over a moving backdrop: the first thing you watched, the hours counting up, your biggest month, how old
+your titles are, your viewing personality on a spinning cube, a countdown of your top shows that dives
+into a wall of your posters, a stack of films to flip through, your top actors as trading cards out of a
+foil pack you slide to tear open, the shows you discovered, your records, a time machine through the
+years before, and a card to save at the end. Your show, film and actor of the year stay dark until they
+are told, and nothing moves on until you do. Under it play the titles' own theme songs, where Jellyfin
+has them (they come through FinStats, from your own server), and a quiet score where it has none.
+
 Each person sees only their own. Administrators can open another person's recap, and the whole server's
 year (titles and totals, nobody ranked or named); nobody else can, whatever permissions they hold.
 

@@ -280,6 +280,10 @@ titles, and breaks ties: more first). Matched like titles, by name only. Open to
   from the cache is fetched by one request while others wait, and one Jellyfin failed to give is not asked for again
   for 30 seconds.
 - `GET /api/img/user/{id}?w=96`
+- `GET /api/theme/item/{id}` (2.4.0): a show's or a film's theme song, the first of Jellyfin's `ThemeSongs` for it,
+  as stored (never transcoded), with its own `Content-Type` and `Cache-Control: private, max-age=86400`. `404` when it
+  has none, for an id that is not one, and when Jellyfin hides the title from the caller; `502` when Jellyfin cannot
+  give it. The recap's story plays it.
 
 A picture FinStats knows the Jellyfin image tag of is cached under that tag and answered with `ETag` and
 `Cache-Control: private, no-cache`: the browser asks again every time and gets `304` while the picture is the same.
@@ -2118,3 +2122,37 @@ and 12 words of `q`.
   keep a job reading one page until its time limit. A read kept whole (what somebody may see, played and favourite
   flags) keeps what it had instead.
 - A published page's preview fills each `{{…}}` once: a display name holding `{{url}}` is shown as written.
+
+---
+
+# v2.4.0: Play your year
+
+`GET /api/recap` gains `play`, what the full-screen story plays (the app's only: a published profile never carries it).
+`null` for an empty period.
+
+```jsonc
+"play": {
+  "shows":  [{"id","name","sub","image_item_id","plays","watch_s","episodes",       // top 20 by watch time
+              "months": [12 × plays], "best_month": 3 | null, "first_day": "2026-03-03" | null,
+              "days": 4, "weeks_in_a_row": 3}],
+  "movies": [{"id","name","sub","image_item_id","plays","watch_s","first_at","runtime_s"}],      // top 10
+  "people": [{"id","name","has_image","plays","watch_s","titles","months": [12 × minutes],    // top 20 actors
+              // the top five also carry:
+              "first_day","days","weeks_in_a_row","top_title": {"id","name","image_item_id"} | null,
+              "place": {"position": 2, "of": 5} | null}],
+  "people_count": 140,
+  "genres": [{"name","plays","watch_s","top_title": {"id","name","image_item_id"} | null}],  // top 5
+  "genres_count": 16,
+  "wall": ["<title id>", …],                                    // up to 48 posters, most watched first
+  "era": {"year": 1990, "decade": 1990, "part": "early" | "mid" | "late",
+          "from": {"year","decade","part"} | null, "to": { … } | null,              // the first and second half
+          "oldest": {"id","name","year","image_item_id"} | null} | null,
+  "new_shows": [{"id","name","image_item_id","first_at","watch_s"}],             // met for the first time, up to 8
+  "past": [{"year": 2024, "watch_s": 0, "show": {…} | null, "movie": {…} | null}] // oldest first, up to 8; [] for last12
+}
+```
+
+- An era is made of the titles' production years, weighted by time watched; the page says it in its own language.
+- `place` is where the caller stands among everyone here who watched that actor in the period: a position, never a name,
+  `null` alone with them, and `null` without `see_everyone` (as `rank` is). The whole server's year places nobody.
+
