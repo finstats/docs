@@ -45,6 +45,10 @@ claims, a dub that covers two seasons and not the third, and titles Jellyfin nev
 what is fine on purpose, with a note; it comes back by itself if the files change. FinStats only reports: it never
 deletes, rescans or fixes anything.
 
+**Everybody in it.** Since 2.4.0 the **People** page lists every actor and director in your libraries, with their
+portraits: search by name, sort by name or by how many titles they are in, or keep to actors or directors. Each leads
+to the person's own page.
+
 **Faces missing?** Some Jellyfin servers never attach a picture to people they saved long ago, and Jellyfin's own
 refresh does not help. Since 2.4.0 an administrator can run **Fetch missing portraits** under Settings → Tasks: FinStats
 asks Jellyfin to download a picture for every actor and director in your libraries who has none. It is the only thing

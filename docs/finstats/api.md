@@ -577,6 +577,22 @@ same for everyone, so this is open to anyone signed in and says nothing about pl
 `type` narrows to one kind, `q` keeps the titles whose name has every word typed. `sort` is `name` (default, case
 ignored), `year`, `added` or `size`; anything else is by name.
 
+## `GET /api/people?kind=&q=&sort=&dir=&page=`: everybody in the libraries
+
+Since 2.4.0: every actor and director credited on a title the library still holds and the caller may see (library
+access, as everywhere), once each, sixty a page. Open to anyone signed in; nothing about plays.
+
+```jsonc
+{ "total": 4210, "page": 1, "page_size": 60,
+  "kinds": [ {"kind": "Actor", "count": 4002}, {"kind": "Director", "count": 388} ],   // whatever the filter
+  "items": [ {"id", "name", "has_image", "titles",      // titles: the visible ones they are credited on
+              "is_actor", "is_director"} ] }
+```
+
+`kind` is `Actor` or `Director` (somebody with that credit, counted on all their titles), `q` keeps the people whose
+name has every word typed. `sort` is `name` (default, case ignored) or `titles` (`dir=desc` for the most first); anything
+else is by name.
+
 ## `GET /api/server` 🔒: the Jellyfin server itself
 
 ```jsonc
@@ -2067,7 +2083,7 @@ ratings or tags itself: for somebody with a rating limit, tags or unrated rules 
 metadata changes, and only when that person's policy changed, and keeps the list.
 
 Narrowed to it: `GET /api/libraries` and `/api/libraries/{id}` (`404` for a library not opened), `/api/libraries/{id}/titles`,
-`/api/items/{id}` (`404`, as for an unknown title), `/api/people/{id}` (`404` for somebody in none of the caller's titles),
+`/api/items/{id}` (`404`, as for an unknown title), `/api/people` (only people in the caller's titles), `/api/people/{id}` (`404` for somebody in none of the caller's titles),
 `/api/search` (titles and people), `/api/library/insights`, the library counts in `/api/stats/overview`,
 `/api/library/recent`, `/api/img/item/{id}` (`404`), `/api/me/watchlist` (adding a hidden `item_id` is `404`),
 `/api/upcoming`, `/api/upcoming.ics` and `/api/calendar.ics`, and the `new_items` and `watchlist_available` notifications
