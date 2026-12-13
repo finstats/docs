@@ -33,6 +33,8 @@ people who speak them are welcome.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **Is it dubbed?** Every title shows the languages of its audio and subtitle tracks. A show says how far a dub goes
   ("English: 13 of 26 episodes"), and each episode lists its own, so you know before you start.
+- **Do you watch it in the original?** Since 2.4.0, with Jellyfin 12 or newer, a title names the language it was made in,
+  and the Playback page shows how much was watched in it and how much in another.
 - **What is my library made of?** Resolutions, codecs, HDR, size per decade, what was added when,
   and the big one: **titles nobody has ever watched**, sorted by how much space they take. For every library at once,
   or only the ones you pick.
@@ -177,6 +179,7 @@ foil pack you slide to tear open, the shows you discovered, your records, a time
 years before, and a card to save at the end. Your show, film and actor of the year stay dark until they
 are told, and nothing moves on until you do. Under it play the titles' own theme songs, where Jellyfin
 has them (they come through FinStats, from your own server), and a quiet score where it has none.
+The volume is in the corner, and your browser remembers it.
 
 Each person sees only their own. Administrators can open another person's recap, and the whole server's
 year (titles and totals, nobody ranked or named); nobody else can, whatever permissions they hold.

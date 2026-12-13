@@ -156,10 +156,15 @@ for `kind=users`, which has no viewers to count, the default order). Any other `
   "transcode_reasons": [Bucket], "hw_accel": [Bucket],
   "video_codecs": [Bucket], "audio_codecs": [Bucket], "resolutions": [Bucket],
   "video_ranges": [Bucket], "containers": [Bucket], "audio_channels": [Bucket],
-  "clients": [Bucket], "subtitles": [Bucket]   // subtitle language, "None" when off
+  "clients": [Bucket], "subtitles": [Bucket],  // subtitle language, "None" when off
+  "original_audio": [Bucket]                    // since 2.4.0: "original" and "another", in that order; see below
 }
 // Bucket = {"name": "hevc", "plays": 0, "watch_s": 0}; sorted by plays desc, max 12, tail folded into "Other"
 ```
+
+`original_audio` splits the video plays by whether the selected audio track was in the language the title was made in
+(for an episode, its show's). A play whose title or track names no language is in neither, a side without plays is left
+out, and the list is empty when there is nothing to compare: Jellyfin names original languages from 12.0.
 
 ## Activity
 
@@ -282,8 +287,8 @@ titles, and breaks ties: more first). Matched like titles, by name only. Open to
 - `GET /api/img/user/{id}?w=96`
 - `GET /api/theme/item/{id}` (2.4.0): a show's or a film's theme song, the first of Jellyfin's `ThemeSongs` for it,
   as stored (never transcoded), with its own `Content-Type` and `Cache-Control: private, max-age=86400`. `404` when it
-  has none, for an id that is not one, and when Jellyfin hides the title from the caller; `502` when Jellyfin cannot
-  give it. The recap's story plays it.
+  has none, for an id FinStats does not hold or that is not one, and when Jellyfin hides the title from the caller; `502`
+  when Jellyfin cannot give it, and `503` when too many are being sent at once. The recap's story plays it.
 
 A picture FinStats knows the Jellyfin image tag of is cached under that tag and answered with `ETag` and
 `Cache-Control: private, no-cache`: the browser asks again every time and gets `304` while the picture is the same.
@@ -1055,6 +1060,8 @@ in track order, `"und"` for a track without a language. Filled by the library re
   A series or a season has no tracks of its own and gets
   `item.language_coverage: {"episodes": 26, "audio": [{"code": "jpn", "episodes": 26}, {"code": "eng", "episodes": 13}], "subtitles": [...]}`
   over its episodes that exist as files (absent when there are none). Each row of `seasons[].episodes[]` gains `audio_languages`.
+  Since 2.4.0 `item.original_language: "jpn" | null` is the language the title was made in (ISO 639-2/T; an episode's or
+  a season's is its show's when the show has one), from Jellyfin 12.0 and newer.
 - `GET /api/library/insights` gains `audio_languages` and `subtitle_languages`: `[{"name": "jpn", "count": 29, "size_bytes": 0}]`, video
   files that have a track in the language (a file with two languages counts in both), at most 12 and then `"Other"`.
 
