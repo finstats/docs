@@ -617,7 +617,7 @@ New task ids in `/api/tasks`: `sync_server` (server info, plugins, tasks, device
 
 - `GET /api/users/{id}` gains `"genres": [Bucket]` and `"jellyfin": {"played_movies": 0, "played_episodes": 0, "favorites": 0} | null` (Jellyfin's own flags; covers history from before FinStats).
 - `GET /api/items/{id}` → `item` gains `"studios": ["…"]`, `"external": [{"label": "IMDb", "url": "https://…"}]`, `"bit_depth"`, `"framerate"`; top level gains
-  `"played_by": [{"user_id","user_name","last_played_at": 0|null,"is_favorite": false}]` (Jellyfin's played flags; admins see everyone, others only themselves).
+  `"played_by": [{"user_id","user_name","last_played_at": 0|null,"is_favorite": false}]` (Jellyfin's played flags, a favourite alone left out; admins see everyone, others only themselves).
 
 ---
 
@@ -656,7 +656,7 @@ Default: the year whose recap is "ready": the current year during December, othe
     "biggest_binge":  {"date", "series_id", "series_name", "image_item_id", "episodes", "watch_s"},
     "longest_streak": {"days": 9, "from": "2026-02-01", "to": "2026-02-09"},
     "longest_play":   {"item_id", "name", "image_item_id", "duration_s", "date"},
-    "most_rewatched": {"id", "name", "type", "image_item_id", "plays"},      // a movie or episode played on ≥ 2 different days
+    "most_rewatched": {"id", "name", "type", "image_item_id", "plays"},      // a movie or episode one person played on ≥ 2 different days
     "first_play":     {"item_id", "name", "image_item_id", "at": 1790000000},
     "oldest_title":   {"id", "name", "year": 1957, "image_item_id"}
   },
@@ -749,7 +749,8 @@ left the library its removed episodes are used instead. An episode is `seen` whe
 precedence; `started` = played, but not that far. Shows with nothing seen or started are omitted.
 The same `streaks` object is also part of `GET /api/users/{id}`.
 
-`POST /api/me/seen` `{"item_ids": ["…"], "seen": true|false}` → `{"changed": 12}`: marks episodes as seen for the
+`POST /api/me/seen` `{"item_ids": ["…"], "seen": true|false}` → `{"changed": 12}`: marks episodes as seen (those the caller may
+see, or of a show already on their profile) for the
 caller only (1–5000 ids; non-episodes are ignored). Marks live in FinStats alone: nothing is written to Jellyfin,
 and `seen: false` only removes manual marks, never a recorded play.
 
@@ -2101,12 +2102,12 @@ everybody's), `/api/users/{id}/shows`, Library health and Capacity (files, for `
 
 A request with an API key is refused `403` on anything that would outlast the key: `PUT /api/permissions/defaults`,
 `PUT /api/permissions/users/{id}`, `PUT /api/settings` naming `allow_user_login`, `default_permissions`, `public_url`,
-`public_profiles` or `jellyfin_public_url`, both backup restores, `POST /api/services`, `PUT /api/services/{id}`,
+`public_profiles` or `jellyfin_public_url`, both backup restores, `POST /api/services`, `PUT` and `DELETE /api/services/{id}`,
 `POST /api/services/test`, `POST /api/notifications/targets`, `PUT /api/notifications/targets/{id}`,
 `DELETE /api/notifications/targets/{id}`, and (as before) `POST /api/keys`, `DELETE /api/keys/{id}` and the owner's side
 of a public profile. So is anything that would switch off what notices a leaked key, or the backups that would undo what
 it did: `PUT /api/settings` changing `backup_keep`, `backup_every_d`, `merge_window_s`, `home_addresses`,
-`travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass),
+`travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass; a schedule left out is changed),
 `PUT` and `DELETE /api/tasks/{id}/triggers` for those three jobs, `POST /api/security/alerts/resolve-all`,
 `POST /api/security/alerts/{id}/resolve` with `mute`, and `PUT /api/backups/{name}` with `deleted: true`.
 

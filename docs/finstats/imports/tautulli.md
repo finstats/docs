@@ -79,7 +79,7 @@ itself does.
 
 ## Importing alongside the others
 
-Nothing is counted twice: a play is recognised by Tautulli's own id for it, so importing the same
+Nothing is counted twice: a play is recognised by Tautulli's own id for it, for the same person and start, so importing the same
 backup again is safe, and a viewing already here from another tracker is recognised by the same
 person, the same title and either end of the play.
 
