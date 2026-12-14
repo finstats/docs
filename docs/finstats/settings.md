@@ -2,6 +2,8 @@
 
 Everything works out of the box. If you want to tune it, **Settings** in the app has:
 
+<div class="fs-stack" markdown>
+
 | | |
 |---|---|
 | **Language** | Settings → Appearance → Language, for this browser: British or American English, Norwegian Bokmål or Nynorsk (all checked by the maintainer), or Danish, German, Spanish, Finnish, French, Hindi, Icelandic, Italian, Japanese, Korean, Dutch, Polish, Portuguese (Brazil), Russian, Swedish, Turkish, Ukrainian, or Chinese (Simplified or Traditional), which nobody here can check and may hold mistakes. Until you choose, FinStats follows the browser's own language, and anything it does not speak is American English; a text a language lacks is shown in English. Numbers, dates and units are written the language's way. |
@@ -26,7 +28,11 @@ Everything works out of the box. If you want to tune it, **Settings** in the app
 | **Count it as watching together within** | How close together different people must start the same title to count as a group. Default 60 seconds. |
 | **Ignore plays shorter than** | Leave accidental clicks out of the statistics. |
 
+</div>
+
 ## Environment variables
+
+<div class="fs-stack fs-defaults" markdown>
 
 | Variable | Default | |
 |---|---|---|
@@ -41,4 +47,6 @@ Everything works out of the box. If you want to tune it, **Settings** in the app
 | `FINSTATS_ALLOW_LIBRARY_SHRINK` | off | Let a sync mark items, libraries or users removed, or clear a person's played and favourite flags, even when the read comes back far emptier than what FinStats holds. Off by default: such a read is treated as a Jellyfin fault, the data is kept, and FinStats stops so you can look. Set to `1` after genuinely emptying a library. |
 | `FINSTATS_SKIP_PREUPDATE_BACKUP` | off | Skip the automatic full-database backup FinStats takes when a newer version first opens your data. On by default; the copy lands in `data/pre-update-backups/` before any upgrade touches the database, so you can roll back if something breaks. Set to `1` only if disk space is tight. |
 | `RUST_LOG` | `finstats=info` | Log detail, e.g. `finstats=debug`. |
+
+</div>
 
