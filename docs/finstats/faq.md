@@ -37,6 +37,14 @@ Jellyfin can sign in after the next users read, not before.
 Somebody whose Jellyfin account has *Allow remote connections to this server* switched off may sign in to FinStats only
 from your home network, as they may use Jellyfin only from there.
 
+## Can I sign in without typing my password?
+Yes, with Jellyfin's Quick Connect. Press **Use Quick Connect** on the sign-in page, then open the menu under your picture
+in Jellyfin (the web page or the phone app, wherever you are signed in already), choose **Quick Connect** and type in the six
+digits. The sign-in page goes on by itself. A code works for ten minutes; type in only one that is on your own screen.
+
+No such button? Quick Connect is switched off in Jellyfin (Dashboard → General → *Enable Quick Connect on this server*), or
+Jellyfin cannot be reached. Switched on again, the button is back within a minute or so.
+
 ## Can I put it behind a reverse proxy?
 Yes. Forward to port 8080 and tell FinStats which address the proxy has, so that it believes the proxy's
 `X-Forwarded-For` (who is really asking, for the sign-in limit and the audit log) and nobody else's:

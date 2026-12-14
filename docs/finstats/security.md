@@ -35,8 +35,22 @@ can find out which names exist. Only attempts put to Jellyfin
 count there, those still waiting on its answer included; a name FinStats turns down itself costs Jellyfin nothing and
 does not count. A sign-in that works does not
 forgive the guesses before it. Behind a reverse proxy, the address is the one the proxy saw, and only from the proxies
-`FINSTATS_TRUST_PROXY` names. The only other cookie FinStats sets is `finstats_lang`, the language the page reads in (`nb-NO` and the like),
+`FINSTATS_TRUST_PROXY` names. Besides the short-lived one of a sign-in with a code (below), the only other cookie FinStats sets is `finstats_lang`, the language the page reads in (`nb-NO` and the like),
 so that a picture the browser fetches by itself, such as a Recap card, is drawn in it; it says nothing about who you are.
+
+**Signing in with a code.** Where Jellyfin offers Quick Connect, the sign-in page does too: it shows six digits, you type them
+into Jellyfin where you are signed in already, and no password is typed into FinStats at all. Everything after that is the
+same as with a password: who may use FinStats, who Jellyfin keeps to the home network, the Jellyfin session ended at once,
+the line in the audit log (which says it was with Quick Connect).
+
+- The secret Jellyfin hands out with a code stays inside FinStats. The browser holds an id that means nothing elsewhere, and
+  a cookie (`finstats_quick`, gone after ten minutes) without which the id opens nothing, so nobody can finish a sign-in that
+  somebody else began, or have your browser finish theirs.
+- A code works once and for ten minutes. How many an address may ask for, and how many wait at once, is limited, and
+  however many ask, Jellyfin hears one question a second about each at most.
+- **Only type in a code that is on your own screen.** Whoever is shown the code is who gets signed in, so somebody who talks
+  you into typing theirs is in FinStats as you. That is how Quick Connect works in every Jellyfin app. If you would rather not
+  have it, an administrator can switch it off in Jellyfin (Dashboard → General), and FinStats stops offering it.
 
 **API keys.** Anyone signed in may make keys for themselves under Settings → API keys, for a script,
 a dashboard, an assistant or a phone's calendar. A key says what it may do, one permission at a time (*Activity: Read*,

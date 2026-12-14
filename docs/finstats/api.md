@@ -71,6 +71,10 @@ permission is in *What each endpoint takes*. A request carrying both is judged o
 | POST | `/api/setup/test` | `{url, code}` | `{server_name, version, id, url}` (public, only while unconfigured) |
 | POST | `/api/setup` | `{url, username, password, code}` | `{user}`; must be a Jellyfin admin. Creates a Jellyfin API key named `finstats`, stores config, logs in, kicks off first sync. Only while unconfigured. |
 | POST | `/api/auth/login` | `{username, password}` | `{user}`; `401` bad credentials, `403` no access to FinStats, or Jellyfin keeps this person to the home network and the request is not from it, `429` too many attempts |
+| GET | `/api/auth/quick-connect` | – | `{enabled}`: whether Jellyfin offers Quick Connect (public; see *v2.5*) |
+| POST | `/api/auth/quick-connect` | – | `{id, code, expires_at}`: a code to approve in Jellyfin (public) |
+| POST | `/api/auth/quick-connect/{id}` | – | `{state: "waiting"}`, or what `/api/auth/login` answers once the code is approved (public) |
+| DELETE | `/api/auth/quick-connect/{id}` | – | `{ok: true}`: the code is given up (public) |
 | POST | `/api/auth/logout` | – | `{ok: true}`; ends every session the request carries (the `__Host-` cookie and each plain one) |
 | GET | `/api/auth/me` | – | `{user}` or `401` |
 
@@ -1906,7 +1910,7 @@ went. Reads leave none. `GET /api/audit` pages through it.
 ```
 
 Kinds: `sign_in`, `sign_in_failed` (the name as typed, outcome `failed`), `sign_in_refused` (a valid password but no
-right to sign in), `sign_out`, `setup_completed`, `key_created` (its name, permissions, people, addresses and times), `key_changed` (what changed, with `from` and `to`),
+right to sign in; `detail` of both is `{"via": "quick_connect"}` when it was with a code, 2.5), `sign_out`, `setup_completed`, `key_created` (its name, permissions, people, addresses and times), `key_changed` (what changed, with `from` and `to`),
 `key_rolled`, `key_revoked`, `key_used` (a key's first use), `key_refused` (used from an address it may not be used from;
 outcome `refused`, once an hour per key),
 `setting_changed` (only the keys that changed, with `from` and `to`; settings hold no secret), `task_schedule_changed`, `permissions_changed`,
@@ -2447,3 +2451,41 @@ request without a working key is `401` with `WWW-Authenticate: Bearer`, one whos
 a body past 256 KB `413`, and a key that calls more than 300 tools a minute is told to wait. `/.well-known/{path}`, where
 a client answered `401` looks for a sign-in server, is a bare `404`: there is none. Setting it up, the tools and what each
 takes: [AI assistants (MCP)](mcp.md).
+
+# v2.5: Signing in with Quick Connect
+
+A code approved in Jellyfin instead of a password typed into FinStats. All four routes are public and take no body, and all but the
+`DELETE` answer `409` while FinStats is not set up.
+
+`GET /api/auth/quick-connect` → `{"enabled": true}`. `false` when Quick Connect is switched off in Jellyfin, and when Jellyfin
+cannot say. Jellyfin is asked at most once a minute, so a switch thrown there shows here a little later.
+
+`POST /api/auth/quick-connect` asks for a code and sets a cookie:
+
+```jsonc
+{"id": "5f0c…",            // FinStats' own name for the attempt, 32 hex characters
+ "code": "482915",         // what to type into Jellyfin: the user menu, Quick Connect
+ "expires_at": 1797273600} // ten minutes after it was asked for, as Jellyfin keeps it
+```
+
+The cookie (`finstats_quick`, or `__Host-finstats_quick` on https; `HttpOnly`, `SameSite=Strict`, ten minutes) says which
+browser began it, and a browser has one attempt: asking again ends the one before. `409` Quick Connect is off in Jellyfin,
+`429` too many codes (below), `502` Jellyfin could not be reached.
+
+`POST /api/auth/quick-connect/{id}`, with that cookie, asks whether the code has been approved. Every two seconds is enough:
+
+| Answer | Meaning |
+|---|---|
+| `200 {"state": "waiting"}` | Not yet. |
+| `200 {"user": …}` and the session cookie | Approved: the same answer as `POST /api/auth/login`. The id is used up. |
+| `403` | Approved by somebody who may not use FinStats, or whom Jellyfin keeps to the home network and who is not there. The id is used up. |
+| `404` | Run out, used, given up, replaced by a newer code, another browser's, or never an id at all: one answer for all of them. |
+| `409` | Quick Connect was switched off in Jellyfin. The id is used up. |
+| `502` | Jellyfin could not be reached. The code may still be good: ask again. |
+
+`DELETE /api/auth/quick-connect/{id}` gives the code up. `{"ok": true}` whether or not there was one.
+
+Limits: 10 codes in five minutes for an address (an IPv6 /64) and 50 for an IPv6 /48, counted apart from passwords; a question
+about an id that is not there counts as one, and a sign-in that works is not counted. At most 5 codes wait at once for an
+address, 15 for a /48 and 60 in all. Past any of them: `429`. Jellyfin is asked about a code at most once a second; asked more
+often, FinStats answers `waiting` by itself.

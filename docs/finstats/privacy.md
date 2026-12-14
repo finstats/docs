@@ -2,7 +2,8 @@
 
 FinStats holds who watched what, when and from where. This is what it does with that, and what it never does.
 
-- **Sign in with your Jellyfin account.** No new passwords, and FinStats never stores yours.
+- **Sign in with your Jellyfin account.** No new passwords, and FinStats never stores yours. With Jellyfin's Quick Connect
+  you do not even type it here: FinStats shows a code and you approve it in Jellyfin.
 - **Nothing is readable without an account** unless an administrator allows public profiles and a person
   publishes one, and then only what that person switched on, a day late and changing once a day, never a device,
   address or path.
