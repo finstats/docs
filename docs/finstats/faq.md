@@ -2,7 +2,8 @@
 
 ## Does it slow Jellyfin down?
 No. Jellyfin tells it when something starts, over one connection that stays open, so an evening
-when nobody is watching costs no requests at all. While something is actually playing it asks one
+when nobody is watching costs next to nothing: one look at what is playing every five minutes, in case a message was lost,
+and a few small reads of its users, its log and its jobs through the hour. While something is actually playing it asks one
 small question a second, which is what keeps pauses and skips exact, and it reads your library only
 after Jellyfin has finished its own scan.
 
@@ -29,7 +30,8 @@ docker exec -u 1000 finstats finstats backup
 FinStats checks a sign-in against Jellyfin, but first against what it last read of Jellyfin's users (every 15 minutes,
 or at once with **Run** on *Sync users* under **Settings → Tasks**). A name Jellyfin does not have, has disabled or
 removed, or that may not use FinStats (Settings → Access) is told "Wrong username or password" without Jellyfin being
-asked, so nobody can lock a Jellyfin account through FinStats. That is also why somebody you have only just added to
+asked, so nobody can lock a Jellyfin account through FinStats, nor find out which names exist. The same words come back
+while FinStats holds off after many wrong passwords in a row: when you are sure yours is right, wait a minute and try again. That is also why somebody you have only just added to
 Jellyfin can sign in after the next users read, not before.
 
 Somebody whose Jellyfin account has *Allow remote connections to this server* switched off may sign in to FinStats only

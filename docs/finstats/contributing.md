@@ -92,7 +92,7 @@ FINSTATS_DATA_DIR=./data FINSTATS_BIND=127.0.0.1:8088 cargo run
 ```
 
 Open <http://127.0.0.1:8088> and point it at a Jellyfin server. You need a current stable Rust (edition 2024,
-so 1.85 or newer); SQLite is bundled; Node.js is only used for a syntax check. There is nothing to
+and the crates in `Cargo.lock` want 1.95 or newer); SQLite is bundled; Node.js is only used for a syntax check. There is nothing to
 `npm install`.
 
 With `cargo run`, changes to the web UI (`web/`) need only a browser refresh: debug builds read it from disk.
@@ -136,7 +136,7 @@ docker run -d --name finstats-dev --network finstats-dev -p 127.0.0.1:8089:8080 
    In FinStats' setup the Jellyfin address is **`http://jellyfin-dev:8096`**:
    the container's name and Jellyfin's *internal* port, not `localhost` and not 8097. Inside a container,
    `localhost` is the container itself; this is the most common way to get "Could not connect".
-3. Play something in the Jellyfin web client. It appears on the FinStats dashboard within five seconds.
+3. Play something in the Jellyfin web client. It appears on the FinStats dashboard within a second or so.
    Pause, skip and switch subtitles to get a timeline.
 
 After a change: `docker build -t finstats:dev . && docker rm -f finstats-dev`, then step 4 again, and
@@ -162,7 +162,7 @@ Tear down: `docker rm -f finstats-dev jellyfin-dev && docker network rm finstats
 
 ## Idle resource comparison
 
-The standalone `tools/idle_benchmark.py` command prepares an idle deployment comparison for the forthcoming 2.3.2.
+The standalone `tools/idle_benchmark.py` command compares the idle resource use of deployments side by side.
 Run it from a FinStats source checkout with Python 3.9 or newer. Each measured host needs Linux with cgroup v2,
 Python 3.9 or newer, the Docker CLI and permission to inspect containers and read their host cgroups. SSH targets
 use OpenSSH and your usual config aliases, keys and known hosts. Nothing needs installing or copying on the remote
