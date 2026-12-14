@@ -27,9 +27,22 @@ docker run -d --name finstats --restart unless-stopped \
     ```
 
 The image is published for 64-bit Intel/AMD and ARM machines (a Raspberry Pi 4 or 5 works) at
-[`ghcr.io/finstats/finstats`](https://github.com/finstats/finstats/pkgs/container/finstats). `:latest` is the newest
-release; pin a version such as `:2.0.0`, or `:2` for every 2.x update, if you prefer to choose when to upgrade. `:edge`
-follows development and may be rough.
+[`ghcr.io/finstats/finstats`](https://github.com/finstats/finstats/pkgs/container/finstats). The part after the colon
+says which FinStats you get, and when it changes:
+
+| Tag | What you get |
+|---|---|
+| `:latest` | The newest release. |
+| `:2.3.3` | That release and no other: you choose when to upgrade. |
+| `:2.3` | The newest 2.3 release: fixes, and nothing else new. |
+| `:2` | The newest 2.x release. |
+| `:edge` | What is on the project's `main` branch: the latest release and anything merged after it. |
+| `:dev` | The next version while it is being made, for trying it out. |
+
+`:dev` and `:edge` may be rough. What `:dev` brings so far is on the
+[releases page](https://github.com/finstats/finstats/releases), as a pre-release. Try it on a copy of your `data` folder:
+once it has updated a database, an older FinStats, the latest release included, does not open it, and
+[going back](updating.md#going-back-to-an-older-version) takes the copy made before the update.
 
 Then open **http://your-server:8080** and:
 
