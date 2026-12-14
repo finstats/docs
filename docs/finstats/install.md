@@ -42,6 +42,10 @@ says which FinStats you get, and when it changes:
 `:dev` and `:edge` may be rough. Moving from either back to a release older than it is a step back, and a database does
 not go back by itself: read [going back](updating.md#going-back-to-an-older-version) first.
 
+!!! warning "Do not rely on `:dev`"
+    The `dev` branch may be rebased while a version is being made, so `:dev` can change, or lose something it had, from
+    one day to the next. Use a release on the server you depend on.
+
 Then open **http://your-server:8080** and:
 
 1. Enter the setup code. Until it is set up, FinStats writes a one-time code to its log each time it starts, at the
