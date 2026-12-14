@@ -139,6 +139,12 @@ and Radarr expect, as a calendar you carry with you, without that key opening an
 made in FinStats (a sign-in, a setting, a key, a backup, an import) is on record under **Server → Audit**,
 with who did it and from where.
 
+## Ask an AI assistant
+FinStats is an MCP server, so Claude and other assistants can look things up in it and answer in your words: how much
+you watched in March, how far you are in a show, why the living room TV transcodes. You give the assistant a key made
+for it, which says what it may see and do; until then nothing is answered, and FinStats itself sends nothing to any AI
+service. [Setting it up](mcp.md) takes a minute.
+
 ## Where you are in every show
 Your profile shows each series as a bar with one segment per episode: seen, started, or not yet.
 Only episodes that are actually on your server count, so an announced season does not spoil a

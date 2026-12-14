@@ -102,7 +102,9 @@ nav:
       - Security:
           - Security model: finstats/security.md
           - Reporting a vulnerability: finstats/reporting-security.md
-      - HTTP API: finstats/api.md
+      - API and assistants:
+          - HTTP API: finstats/api.md
+          - AI assistants (MCP): finstats/mcp.md
       - Contributing: finstats/contributing.md
   - FinUI:
       - finui/index.md

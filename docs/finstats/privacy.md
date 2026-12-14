@@ -28,6 +28,9 @@ FinStats holds who watched what, when and from where. This is what it does with 
   your own), and until you add a destination it sends nothing at all. Each destination is told only the kinds of event you tick for it, and IP addresses and coordinates stay
   out of the messages unless you switch them in for that one destination. Every destination is listed under
   **Outbound connections** with the rest.
+- **An AI assistant reads FinStats only if you give it a key.** FinStats sends nothing to any AI service. An assistant you
+  connect [over MCP](mcp.md) asks FinStats, and what it is answered goes to the company behind the assistant as part of your
+  conversation. The key decides what that can be: your own data or everybody's, which parts of it, and for how long.
 - **Read-only.** FinStats never changes anything on your Jellyfin server and never starts a library scan. The one
   exception is a job only an administrator can start, **Fetch missing portraits** (since 2.4.0), which asks Jellyfin to
   download pictures for people who have none. The services you connect (Sonarr, Radarr, Seerr) are only ever read.

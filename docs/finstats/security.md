@@ -56,6 +56,15 @@ used from an address it may not be used from is refused, and the audit log says 
 one a proxy named in `FINSTATS_TRUST_PROXY` saw; with any other proxy in between there is no address to judge, and a key with
 an address list is refused. A key travels in the `Authorization` header, with one exception, next.
 
+**AI assistants (MCP).** `POST /mcp` lets an [AI assistant](mcp.md) ask FinStats, with an API key and nothing else: a
+browser's session is never read there, and a request whose `Origin` is not FinStats' own is refused, reads included. A
+tool is a request to the API with the caller's own key, made inside FinStats, so everything said about keys holds: the
+permissions, whose data, the addresses, the expiry, the limits and the audit log. An assistant is told only of the tools its
+key opens. None reads a backup, the settings, the audit log, other keys or where services are. Titles, device names and
+other text that strangers wrote are stripped of characters that do not show, kept on one line and sent as data, and the assistant is told to
+follow nothing written in them. No server can promise that a model obeys: give an assistant that reads other things too a key
+without permissions to change anything.
+
 **Public profiles (the one read without an account).** Everything else FinStats answers needs a
 session or a key. The exception is `/u/<link>` and the API behind it, and it is closed until a Jellyfin
 administrator switches public profiles on (Settings → Public profile) and a person then publishes theirs.

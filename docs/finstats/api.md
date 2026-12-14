@@ -2437,3 +2437,13 @@ is downloaded the same way; a namesake's never is. The task's message counts the
 picture anywhere, and the unanswered; it fails after five unanswered in a row before any was
 answered. `sync_changes` starts afterwards and brings the new portraits in. Audited as `task_run`. These are the only
 requests FinStats makes that change anything on Jellyfin, besides creating its API key during setup.
+
+# v2.5: MCP
+
+`POST /mcp`, at the root and not under `/api`, is the same API for AI assistants, in the Model Context Protocol. It takes
+the same keys (`Authorization: Bearer fs_…`, never a cookie) and the same permissions: a tool is a request to the routes
+here with the caller's own key, and `tools/list` names only the tools that key opens. `GET` and `DELETE` are `405`, a
+request without a working key is `401` with `WWW-Authenticate: Bearer`, one whose `Origin` is not FinStats' own is `403`,
+a body past 256 KB `413`, and a key that calls more than 300 tools a minute is told to wait. `/.well-known/{path}`, where
+a client answered `401` looks for a sign-in server, is a bare `404`: there is none. Setting it up, the tools and what each
+takes: [AI assistants (MCP)](mcp.md).
