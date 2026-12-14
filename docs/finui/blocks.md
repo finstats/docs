@@ -1,6 +1,6 @@
 # Blocks
 
-The gallery's **blocks** are compositions of the components, a card's worth of an app each: eleven of them, one of each
+The gallery's **blocks** are compositions of the components, a card's worth of an app each, one of each
 kind, each an entry of its own in its list. Each is one block with switches, not a row of fixed variants:
 
 - **Calendar**: one day, several or a range, and beside it what comes out, times, the week's plans, the pick in words.
