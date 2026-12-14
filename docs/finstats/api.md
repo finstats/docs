@@ -19,7 +19,8 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
   calendar-scoped key anywhere but the feed, and any key on a write that needs a signed-in browser, below),
   `404` = not there, **or not yours to see** (a library or title Jellyfin hides from the caller answers exactly as one
   that does not exist), `409` = wrong state (e.g. already configured), `428` = the setup code is missing or wrong,
-  `429` = too soon (the sign-in limit, and work started by hand: see *v2.3.1*).
+  `429` = too soon (the sign-in limit of an address, and work started by hand: see *v2.3.1*; past the server's own limit a
+  sign-in is a `401` like any other, which says nothing of whether the name exists).
 - **Headers**: every answer carries a `Content-Security-Policy` (`img-src 'self' data:`), `Cross-Origin-Opener-Policy:
   same-origin` and a `Permissions-Policy`; every `/api` answer also `Cross-Origin-Resource-Policy: same-origin`, and
   `Cache-Control: no-store` unless it sets a `Cache-Control` of its own (pictures, the calendar, public cards).
@@ -416,12 +417,16 @@ empty file or one that is not a Tautulli database, including one with anything b
 table, a generated or hidden column) or ids that repeat; `409` while an import or a restore runs, or while another
 Tautulli upload is arriving. A zip is unpacked no further than the size it claims.
 
-`GET /api/import/tautulli` → `{"board": … | null}`: the board of a backup still waiting for its wires.
+`GET /api/import/tautulli` → `{"board": … | null, "misplaced": 0}`: the board of a backup still waiting for its wires, and how
+many of the last import's plays somebody else has too, from an import where that Plex user was wired to another person.
+`POST /api/import/tautulli/misplaced` `{"trash": true|false}` → `{"ok": true, "moved": 3}`: those copies into the trash, or left
+as they are. Not asked about again until the next import finds some.
 `DELETE /api/import/tautulli` → `{ok:true}`: put it away, removing the file.
 
 `POST /api/import/tautulli/run` with `{"wires": [{"plex_user_id": 101, "jellyfin_user_id": "…"}]}` →
 `202 {ok:true}`, then task `import_tautulli`, whose `result` holds
-`{"plays_imported","plays_skipped","not_wired","other_media","users_wired"}`. `not_wired`: viewings
+`{"plays_imported","plays_skipped","plays_extended","misplaced","unreadable_rows","not_wired","other_media","users_wired"}`.
+`plays_extended`: viewings already here that were continued since, given the time since. `not_wired`: viewings
 of Plex users without a wire, which stay behind; `other_media`: music, clips, photos and Live TV,
 which are not imported. A Plex user may have one wire; several may go into one Jellyfin user. `400`
 for no wire, a Plex user wired twice, or either end naming somebody who is not there; `409` when no
