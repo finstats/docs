@@ -990,7 +990,7 @@ what Jellyfin lets the caller see.
    "image_item_id",                       // the season's poster when it is one season with a poster, else the show's
    "added_at": 0,                         // the newest of them
    "day": "2026-09-18",                   // the local day they were added, which is what folds them
-   "episodes": 3, "seasons": 1,
+   "episodes": 3, "seasons": 1, "season": 4 | null,   // the season, when they are all of one (2.4.0)
    "episode_number": 7 | null, "episode_name": "…" | null},   // only when it is a single episode
   {"kind": "item", "type": "Movie" | "MusicAlbum" | "Video" | "MusicVideo" | "Book" | "AudioBook", "id", "name",
    "sub": "<album artist>" | "<year>" | null, "image_item_id", "added_at": 0, "day": "2026-09-18"}
