@@ -20,7 +20,7 @@ Since 2.5.0.
 
 ### 1. Make a key
 
-Go to **Settings → API keys**. The **MCP server** card there shows your server's address, and **Create key** has a
+Go to **Settings → API and MCP**. The **MCP server** card there shows your server's address, and **Make a key for an assistant** starts from a
 template for this, **AI assistant**: what is playing, the history, the statistics, the recap, the library, what is coming
 up and your requests, all to read, and your own watchlist, to change. It is for your own data only.
 
@@ -182,7 +182,7 @@ An assistant can still get things wrong, above all sums it does itself. The page
 | `403`, from another site | The client sends an `Origin` that is not FinStats' own. A web page cannot use the server from a browser; a program or an app can. |
 | `405` | The client looks for a stream with GET. Choose Streamable HTTP (or just "HTTP"), not SSE. |
 | It got HTML, or "not JSON" | The address lacks `/mcp`, or a proxy's sign-in page answered instead of FinStats. |
-| The tool you want is not there | The key lacks its permission. Change the key under **Settings → API keys**; most clients read the list again when they are restarted. |
+| The tool you want is not there | The key lacks its permission. Change the key under **Settings → API and MCP**; most clients read the list again when they are restarted. |
 | "Wait a minute" | A key may call 300 tools a minute. |
 
 ## For developers
