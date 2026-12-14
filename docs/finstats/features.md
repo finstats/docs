@@ -179,7 +179,8 @@ foil pack you slide to tear open, the shows you discovered, your records, a time
 years before, and a card to save at the end. Your show, film and actor of the year stay dark until they
 are told, and nothing moves on until you do. Under it play the titles' own theme songs, where Jellyfin
 has them (they come through FinStats, from your own server), and a quiet score where it has none.
-The volume is in the corner, and your browser remembers it.
+The volume is in the corner, and your browser remembers it. It fits every phone, upright or held sideways: sideways,
+the picture stands beside the words, as it does on a computer.
 
 Each person sees only their own. Administrators can open another person's recap, and the whole server's
 year (titles and totals, nobody ranked or named); nobody else can, whatever permissions they hold.
