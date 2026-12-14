@@ -43,8 +43,10 @@ lose the right to sign in and every key you hold stops with it. Keys are shown o
 hashed; they can be given an expiry, are revoked with one click (an administrator can revoke
 anyone's), and a request made with a key can neither make nor revoke keys, so a leaked key has no
 successors. Nor can a key do anything that would outlast it: grant permissions, change who may sign in or what is
-public, publish a profile, restore a backup, add, change or test a Sonarr, Radarr or Seerr connection, or make or change a
-notification destination. Those need a signed-in browser. A key travels in the `Authorization` header, with one
+public, publish a profile, restore a backup or put one in the trash, add, change or test a Sonarr, Radarr or Seerr
+connection, or make, change or remove a notification destination. Nor can it switch off what would give it away: resolve a
+security alert, change the home addresses or the travel rules, or how often the users, the activity log and the backups are
+read and written. Those need a signed-in browser. A key travels in the `Authorization` header, with one
 exception, next.
 
 **Public profiles (the one read without an account).** Everything else FinStats answers needs a
@@ -73,7 +75,7 @@ An administrator can grant more under Settings → Access:
 | Sign in | Using FinStats at all, when sign-in is not open to everyone. |
 | See everyone's activity | Other people's statistics and history, the Users page, every live stream, the recap's rank among everybody, the minute of the server's busiest moments. |
 | See network details | IP addresses, device ids, local versus remote. |
-| See the server | The Server page, the server log, failed sign-ins, file paths, Library health and Capacity. Somebody else's lines in the log and failed sign-ins also take *see everyone's activity*, and an address *see network details*. |
+| See the server | The Server page, the server log, failed sign-ins, file paths, what Jellyfin's own jobs are doing, Library health and Capacity. Somebody else's lines in the log and failed sign-ins also take *see everyone's activity*, and an address *see network details*. |
 | See what is downloading | The download queue with speeds, torrent names and which client, and which connected service failed and how (never its address). Who asked for each download also takes *see everyone's activity*. Without it, people still see how far their own request has got. |
 | Be sent notifications | Destinations of their own, sent only what they may already see (more under Notifications, below). |
 | Manage FinStats | Settings, tasks, deleting plays: their own, and anybody's with *see everyone's activity* too. Importing history and placing titles under Unlinked media also take *see everyone's activity*, since they write and show other people's plays. |
@@ -125,8 +127,9 @@ to the start of a query or fragment, is refused.
 Requests that change anything are refused when their `Origin` does not match; where FinStats knows the scheme it is
 reached by (its public address, or a trusted proxy's `X-Forwarded-Proto`), the scheme must match too. A connection must
 send its request's head within 15 seconds, and after 15 seconds its body must keep up at least 1 KB a second; an
-answer the client does not read for 30 seconds is given up. At most 512 connections are served at once, and at most 64
-from one public address. Explicitly trusted proxies, including those at public addresses, and addresses on this machine
+answer the client does not read for 30 seconds is given up. At most 512 connections are served at once, at most 64
+from one public address and 128 from one IPv6 /48; when all are taken, the address holding the most gives up its oldest idle
+one. Explicitly trusted proxies, including those at public addresses, and addresses on this machine
 or a private network are exempt from the per-address cap. A request without an
 `Origin` carries either a cookie a browser attaches only to a navigation, or an API key no browser
 adds on its own.
@@ -147,8 +150,8 @@ that user). Start the container with `--user` and even that step is skipped. The
 user of the machine (mode 0700) and everything FinStats writes in it is readable by its own user alone (0600).
 
 **The image** is built by GitHub Actions with every action pinned to a commit and both base images to a digest, so a
-tag moved in somebody else's repository cannot change what is built; Dependabot moves the pins, as a change you can
-read. A release (a `v` tag) builds from nothing, without the build cache other runs share.
+tag moved in somebody else's repository cannot change what is built; the pins are moved by hand, with a release, as a
+change you can read. A release (a `v` tag) builds from nothing, without the build cache other runs share.
 
 **Backups** (`data/backups`, and whatever you download from **Settings → Backups**) hold the full viewing history
 with IP addresses, the permissions, the settings and the audit log. They never contain the Jellyfin address or API

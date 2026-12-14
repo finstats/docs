@@ -19,8 +19,8 @@ FinStats holds who watched what, when and from where. This is what it does with 
   button. It carries no information about you or your server, and one switch in Settings turns it off.
   **Settings → System → Outbound connections** lists every destination FinStats can reach and whether it is
   switched on, so the promise is one you can check rather than one you have to take. The Security map needs a geolocation database; downloading it is
-  off until you ask for it, and addresses are always looked up on your own machine. Sonarr, Radarr, Seerr and torrent
-  are reached at the addresses you enter, on your own network. Of Jellyfin, FinStats asks one thing about a particular
+  off until you ask for it, and addresses are always looked up on your own machine. Sonarr, Radarr and Seerr
+  are reached at the addresses you enter; your download client is never contacted. Of Jellyfin, FinStats asks one thing about a particular
   person: for somebody whose account Jellyfin limits by rating or tags, which titles Jellyfin lists for them (ids only),
   so that FinStats shows them no more than Jellyfin does.
 - **Notifications go where you send them, and nowhere else.** FinStats can tell you when something happens

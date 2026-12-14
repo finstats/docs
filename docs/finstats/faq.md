@@ -2,7 +2,8 @@
 
 ## Does it slow Jellyfin down?
 No. Jellyfin tells it when something starts, over one connection that stays open, so an evening
-when nobody is watching costs no requests at all. While something is actually playing it asks one
+when nobody is watching costs next to nothing: one look at what is playing every five minutes, in case a message was lost,
+and a few small reads of its users, its log and its jobs through the hour. While something is actually playing it asks one
 small question a second, which is what keeps pauses and skips exact, and it reads your library only
 after Jellyfin has finished its own scan.
 
@@ -56,8 +57,9 @@ to that one hostname and which a site on a neighbouring name cannot replace. Ser
 and run nothing you do not trust on the same hostname.
 
 Pages keep themselves current over a WebSocket (`/api/live`), so let the proxy pass upgrades on. Caddy and Traefik do
-it by themselves; nginx needs these lines in the `location` (the last two also tell FinStats which name and scheme the
-page was asked for, which decides its session cookie):
+it by themselves; nginx needs these lines in the `location` (the last three also tell FinStats which name and scheme the
+page was asked for, which decides its session cookie, and who asked: without the last one everybody behind the proxy shares
+one sign-in limit):
 
 ```nginx
 proxy_http_version 1.1;
@@ -65,6 +67,7 @@ proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";
 proxy_set_header Host $host;
 proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
 Without them FinStats still works: its pages ask every few seconds instead, as they did before 2.3.
