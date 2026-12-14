@@ -3,7 +3,8 @@
 <p align="center"><img src="../assets/finmotion-logo.svg" width="88" height="88" alt=""></p>
 
 How [FinUI](../finui/index.md) moves. FinUI is the components: still, plain, complete on their own;
-FinMotion is an extra you put on top: one stylesheet and one call, and every FinUI component on the page moves. Vanilla ES
+FinMotion is an extra you put on top: one stylesheet and one call, and what FinUI draws moves: its switches, tabs, charts,
+tables, notices, dialogs and drawers among it. A phone's sheets keep the slide FinUI gives them. Vanilla ES
 modules and plain CSS, no build step and no dependencies, like FinUI.
 
 **[See every part move, and try FinUI's Motion choice on it →](https://finmotion.finstats.no/)**

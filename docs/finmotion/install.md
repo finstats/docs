@@ -32,7 +32,7 @@ Load FinMotion's stylesheet after all of FinUI's, and call `motion()` once:
 </script>
 ```
 
-From then on every FinUI component on the page moves (the ones there now and the ones drawn later), and `motion()`
+From then on the FinUI components FinMotion has a part for move (the ones there now and the ones drawn later), and `motion()`
 answers a function that stops it all. FinUI needs no change for it: each part finds its component by FinUI's own classes
 and moves what FinUI draws. What a person does to a component moves at once; an entrance or a flourish waits for the `fm-`
 class a page adds (`fm-roll` on a stat tile, `fm-arrive` on a table, `fm-film` on a progress bar, …). The
