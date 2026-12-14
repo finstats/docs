@@ -26,8 +26,9 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
   `Cache-Control: no-store` unless it sets a `Cache-Control` of its own (pictures, the calendar, public cards).
 - **Connections**: a request's head must arrive within 15 seconds; after 15 seconds its body must have averaged 1 KB a
   second, or the connection is closed. A write the client does not read for 30 seconds closes it too. At most 512
-  connections are served at once, and at most 64 from one public address (an IPv6 /64); past that a new connection from
-  it is closed at once. Explicitly trusted proxies, including those at public addresses, and addresses on this machine
+  connections are served at once, at most 64 from one public address (an IPv6 /64) and 128 from one IPv6 /48; past that a
+  new connection from it is closed at once. When all 512 are taken, the address holding the most gives up its oldest
+  connection that is between requests (2.3.3). Explicitly trusted proxies, including those at public addresses, and addresses on this machine
   or a private network are exempt from the per-address cap.
 - **Uploads** (imports, a restore): at most 4 GB (`400` past it). An upload cut off half way leaves nothing behind and
   frees its slot at once.
@@ -67,6 +68,7 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
 | POST | `/api/setup` | `{url, username, password, code}` | `{user}`; must be a Jellyfin admin. Creates a Jellyfin API key named `finstats`, stores config, logs in, kicks off first sync. Only while unconfigured. |
 | POST | `/api/auth/login` | `{username, password}` | `{user}`; `401` bad credentials, `403` no access to FinStats, or Jellyfin keeps this person to the home network and the request is not from it, `429` too many attempts |
 | POST | `/api/auth/logout` | – | `{ok: true}`; ends every session the request carries (the `__Host-` cookie and each plain one) |
+| GET | `/api/auth/me` | – | `{user}` or `401` |
 
 **Setup** (2.3.1): `code` is the one-time setup code FinStats writes to its log at start while it is not set up
 (`XXXX-XXXX`; case, dashes and spaces do not matter). Without it, or with another, both setup routes answer `428` before
@@ -80,14 +82,15 @@ that is not the home network's, and their session or key is `401` from there on 
 Home is a private network or the household's looked-up public address; an address entered by hand in the home
 addresses counts for plays, not for this. Behind a proxy that `FINSTATS_TRUST_PROXY` does not name, such a person is
 refused whenever the proxy sends `X-Forwarded-For`, since FinStats cannot tell where they are. The limit is 10 attempts per address (an IPv6 /64 is one) and 50 per IPv6 /48 in five
-minutes, and past 60 failures a minute on the whole server every attempt is `429` until the minute is out (only attempts put to
-Jellyfin count, those waiting on its answer included); a limiter that
+minutes, and past 60 failures a minute on the whole server nothing more is put to Jellyfin until the minute is out: every attempt is
+then the same `401` as a wrong password, whose message says to try again in a minute (2.4.0; only attempts put to
+Jellyfin count, those waiting on its answer included). A limiter that
 is full refuses a new address rather than forget an old one, and a sign-in that works does not clear the count. Behind
 a reverse proxy the address is the last `X-Forwarded-For` entry that is not one of the proxies `FINSTATS_TRUST_PROXY`
 names, and the header is believed only from those.
-| GET | `/api/auth/me` | – | `{user}` or `401` |
 
-`user` = `{id, name, is_admin, has_image}`.
+`user` = `{id, name, is_admin, has_image, welcomed, permissions, features, jellyfin_details, public_url}`; the sections below
+say what each of the later keys holds.
 
 ## Live
 
@@ -174,8 +177,8 @@ out, and the list is empty when there is nothing to compare: Jellyfin names orig
 `method`, `type` and `source` each take several comma-separated values: `type=Movie,Episode` is films
 and episodes and no music. `type` also takes `Other`, which is anything that is not `Movie`,
 `Episode` or `Audio`, so `type=Movie,Other` means either, and naming all four is no filter at all.
-`source` is `live`, `jellystat` or `streamystats`; anything else, an empty value included, is ignored,
-so an unknown tracker means all of them. `sources` in the answer lists which of the three this caller's history actually came from,
+`source` is `live`, `jellystat`, `streamystats` or `tautulli`; anything else, an empty value included, is ignored,
+so an unknown tracker means all of them. `sources` in the answer lists which of the four this caller's history actually came from,
 in that order. They are scoped to whose plays they may see, and deliberately *not* narrowed by the window or
 the other filters, so a filter built from it does not appear and disappear as the days change. The UI
 offers the filter only when there is more than one to choose between.
@@ -192,7 +195,7 @@ recap, public profiles) until it comes back.
 {"total": 2918, "page": 1, "per_page": 50, "sources": ["live", "jellystat"], "in_trash": 0, "rows": [Play]}
 
 Play = {
-  "id": 123, "source": "live" | "jellystat" | "streamystats", "active": false,
+  "id": 123, "source": "live" | "jellystat" | "streamystats" | "tautulli", "active": false,
   "user_id": "…", "user_name": "…",
   "item_id": "…", "item_name": "…", "item_type": "Episode",
   "series_id": null, "series_name": null, "season_number": null, "episode_number": null,
@@ -324,14 +327,16 @@ changing `group_window_s` is work started by hand: a manager does it at most onc
 
 `GET /api/tasks`
 ```jsonc
-{"tasks": [ {"id": "sync_users" | "sync_libraries" | "sync_events" | "import",
+{"tasks": [ {"id": "sync_users" | "sync_libraries" | "sync_events" | "sync_server" | "sync_userdata" | "sync_changes"
+                   | "sync_upcoming" | "sync_requests" | "sync_grabs" | "backup" | "restore" | "geoip" | "people_images"
+                   | "import" | "import_streamystats" | "import_tautulli",
              "state": "idle" | "running" | "ok" | "error",
              "message": "Fetching items 4,500 / 13,900", "progress": 0.32|null,
              "started_at","finished_at","error": null} ],
  "collector": {"connected": true, "last_poll_at": 0, "active_sessions": 1, "error": null},
  "db": {"size_bytes","plays","items","oldest_play_at"}}
 ```
-`POST /api/tasks/{id}/run` (not for `import`, `import_streamystats` or `restore`) → `202 {ok:true}`; `409` if already running;
+`POST /api/tasks/{id}/run` (not for the three imports or `restore`: `404`) → `202 {ok:true}`; `409` if already running;
 `429` when a manager ran the same job less than a minute ago (administrators are not held to it). A manager's `backup`
 is kept apart from the scheduled ones and never pushes one out. Without `see_everyone`, `db.plays`, `db.oldest_play_at`
 and `collector.active_sessions` count the caller's own.
@@ -342,7 +347,7 @@ Every job that runs by itself carries triggers, the way Jellyfin's scheduled tas
 `"time_zone": "Europe/London"` (the zone times of day are in: FinStats' `TZ`) and, on every task:
 
 ```jsonc
-{"schedulable": true,              // false for import, import_streamystats and restore: each needs a file
+{"schedulable": true,              // false for the three imports and restore (each needs a file), and for people_images
  "runnable": true,                 // POST /api/tasks/{id}/run starts it
  "triggers": [{"type": "after_scan"}, {"type": "interval", "every_s": 604800}],
  "custom": false,                  // false: these are the defaults, from the settings before 2.0.4
@@ -358,8 +363,8 @@ stopped and fails with that reason (not for `backup` or `geoip`, which cannot be
 
 | | |
 |---|---|
-| `PUT /api/tasks/{id}/triggers` | `{"triggers": [...]}` → the task as above. An empty list: only by hand. `400` for a trigger the job cannot take, `404` for an unknown job. `manage`; `sync_users`, `sync_events` and `backup` only a Jellyfin administrator (`403`). Audited as `task_schedule_changed`. |
-| `DELETE /api/tasks/{id}/triggers` | Back to the job's defaults. |
+| `PUT /api/tasks/{id}/triggers` | `{"triggers": [...]}` → the task as above. An empty list: only by hand. `400` for a trigger the job cannot take, `404` for an unknown job. `manage`; `sync_users`, `sync_events` and `backup` only a Jellyfin administrator, with a session (`403` otherwise, a key included). Audited as `task_schedule_changed`. |
+| `DELETE /api/tasks/{id}/triggers` | Back to the job's defaults. The same rules as `PUT`. |
 
 The triggers live in the settings as `"schedules": {"backup": [...]}` and `PUT /api/settings` checks them by the same rules.
 A job without an entry runs on its defaults, which is what `follow_jellyfin_scan`, `sync_interval_h`, `backup_every_d` and
@@ -697,8 +702,8 @@ translation into the language `Accept-Language` asks for (`changelog/<tag>.md`, 
 # v0.5: Permissions
 
 `user` (from `/api/auth/login`, `/api/auth/me`, `/api/setup`) gains
-`"permissions": {"see_everyone": false, "see_network": false, "see_server": false, "manage": false}`, all `true` for
-Jellyfin administrators. They are evaluated on every request, so a change applies at once.
+`"permissions": {"see_everyone": false, "see_network": false, "see_server": false, "see_downloads": false, "notify": false,
+"manage": false}`, all `true` for Jellyfin administrators. They are evaluated on every request, so a change applies at once.
 
 What each one gates, server-side:
 
@@ -708,6 +713,8 @@ What each one gates, server-side:
 | `see_everyone` | `user_id` filters are honoured, `/api/users` and `/api/users/{id}` for anyone, all sessions in `/api/now-playing`, users in `/api/search`, everyone in `watchers` / `played_by`, the lists in `/api/stats/files`, `rank` in `/api/recap`, the minute of Capacity's busiest moments, somebody else's rows in `/api/events` and `failed_logins`, a device's last user on the Server page, imports and Unlinked media (with `manage`). |
 | `see_network` | `remote_ip`, `device_id`, `is_local` in plays and sessions; `ips` on user pages; `network` in insights; IP search in `/api/activity?q=`. Otherwise `null` / `[]`. |
 | `see_server` | `/api/server`, `/api/events`, `failed_logins` in insights, `item.path`. Otherwise `403` / `[]` / `null`. |
+| `see_downloads` | `/api/downloads*`; otherwise `403`. See *Downloads*. |
+| `notify` | `/api/notifications*`: destinations of one's own. See *v1.6*. |
 | `manage` | `/api/settings`, `/api/tasks*`, `/api/import/*` and `/api/library/missing*` (both with `see_everyone`), `PUT /api/activity/{id}`, `in_trash` in `/api/activity`. Otherwise `403` / `null`. |
 | *Jellyfin administrator* | Not a permission but the account flag: `/api/audit`, everyone's keys in `/api/keys` (and revoking them), `/api/permissions*`, backups, connections. |
 
@@ -939,7 +946,8 @@ history alone is merged, and home addresses, muted alerts (they return unmuted) 
 out, while audit rows are marked as restored. With it, the settings never open FinStats wider than it is:
 `allow_user_login`, the default permissions and `public_profiles` become what both this install and the backup allow,
 `public_url` and `jellyfin_public_url` stay this install's, `public_ip_lookup` and `geoip_download` are on only where
-both have them on, `backup_keep` is never lowered and backups are never written less often, a person's grants are narrowed to what both hold, and
+both have them on, `backup_keep` is never lowered and backups are never written less often, the triggers of `backup`,
+`geoip`, `sync_users` and `sync_events` stay this install's (2.3.3), a person's grants are narrowed to what both hold, and
 somebody with no grants here gets the backup's narrowed to the defaults in force. A restored play counts as imported
 whatever source it names (`source_id` `restored:…` for one recorded live), so it is never continued by a restart and
 opens no picture before a library read has its title; plays, server log rows and devices dated before 1990 or after
@@ -949,8 +957,10 @@ gives them, for at most 10,000 people. The finished
 
 **The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 1, "app_version", "created_at", "server_name", "counts": {table: rows}}`.
 Every other line: `{"t": "<table>", "r": {column: value}}` for `settings` (the one settings row), `playbacks`, `playback_events`,
-`manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`. Rows are matched by column name in both
-directions, so backups move between versions. Never in it: the Jellyfin address and API key, sessions, the library.
+`manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`,
+`located`, `health_dismissed`, `appearance`, `welcomed`. Rows are matched by column name in both
+directions, so backups move between versions. Never in it: the Jellyfin address and API key, sessions, API keys,
+connections, notification destinations, public profiles, the library.
 Restoring merges: a play already present (same `source_id`, or same user, item and start) is skipped with its timeline;
 restored plays are never `active`, and groups, local/remote and library links are worked out again afterwards. A watchlist
 entry is merged by its title per person (the same item, or the same kind and any one id), keeping the older `added_at`.
@@ -1041,7 +1051,8 @@ person at least `travel_min_km` apart that overlap (`overlap`, no speed) or woul
 of places per day. `new_country`: the first sighting in a country once the person has a history. Alerts found more than 30 days after
 the fact (an import, the first database) are filed as resolved by `finstats`. Alerts are part of backups.
 
-- `POST /api/security/alerts/{id}/resolve` `{ "note": "…"?, "mute": false }` → `{ "ok": true, "also_resolved": 0 }`. `mute` (impossible travel
+- `POST /api/security/alerts/{id}/resolve` `{ "note": "…"?, "mute": false }` → `{ "ok": true, "also_resolved": 0 }`. Needs a
+  session (2.3.3), as `resolve-all` does: a key is `403`. `mute` (impossible travel
   only) also resolves the open alerts for the same two places and stops that pair from reporting for this person again.
 - `POST /api/security/alerts/{id}/reopen` → `{ "ok": true }` (clears the note and the mute).
 - `POST /api/security/alerts/resolve-all` → `{ "ok": true, "resolved": 5 }`.
@@ -1098,7 +1109,7 @@ Every write answers with the same list.
 Addresses: `http://` or `https://`, a base path is kept (`/sonarr`), no `user:password@`, `?` or `#` (`400`). FinStats follows no redirect to a
 service: a redirect is reported as the error it is. `accept_invalid_certs` switches certificate verification off for that one connection.
 
-`GET /api/auth/me` → `user.features: {"upcoming": true, "requests": true}`: which optional pages have a connected service behind them.
+`GET /api/auth/me` → `user.features: {"upcoming": true, "requests": true, "downloads": true}`: which optional pages have a connected service behind them.
 
 ## Upcoming (Sonarr, Radarr)
 
@@ -1678,12 +1689,14 @@ went. Reads leave none. `GET /api/audit` pages through it.
 
 Kinds: `sign_in`, `sign_in_failed` (the name as typed, outcome `failed`), `sign_in_refused` (a valid password but no
 right to sign in), `sign_out`, `setup_completed`, `key_created`, `key_revoked`, `key_used` (a key's first use),
-`setting_changed` (only the keys that changed, with `from` and `to`; settings hold no secret), `permissions_changed`,
+`setting_changed` (only the keys that changed, with `from` and `to`; settings hold no secret), `task_schedule_changed`, `permissions_changed`,
 `service_added|changed|removed` (kind and name, never the address or key), `target_added|changed|removed` (name,
 channel, whose), `backup_made` (no actor when the schedule wrote it) / `backup_restored` / `backup_deleted` /
 `backup_downloaded` / `backup_undeleted`, `task_run`, `import_started` / `import_finished` (plays imported and skipped, or the error),
-`play_deleted` / `play_undeleted` (title, person, start), `trash_purged` (no actor; how many plays and backups went,
-nothing else), `alert_resolved` / `alert_reopened`. A row is kept a year, is written even when the action it records
+`play_deleted` / `play_undeleted` (title, person, start), `plays_deleted` (the copies a corrected Tautulli wire moved to
+the trash, together), `trash_purged` (no actor; how many plays and backups went,
+nothing else), `title_located`, `alert_resolved` / `alert_reopened`, `finding_dismissed` / `finding_undismissed`,
+`appearance_changed`, `welcomed`, and those of public profiles (*v1.11*). A row is kept a year, is written even when the action it records
 failed (`outcome: "failed"`), and never fails the action for not being written. The `audit` table is part of
 backups; `api_keys` is not.
 
@@ -1928,8 +1941,8 @@ names are `/assets/finui/create/presets.json`, FinUI's file.
 `user.public_url`, the address FinStats is reached at without a trailing slash (`null` when none is set), for links made
 in a page such as a calendar feed's: the settings that hold it are a manager's to read.
 It reads like `"https://jellyfin.example.com/web/#/details?id="` and comes from the address an administrator set for "Open in Jellyfin";
-`null` while none is set (2.3.1: the address FinStats connects to is usually one inside the house, and is not told to
-everybody signed in) and before Jellyfin is set up. The context menu offers "Open in Jellyfin" on any link to a title
+while none is set it is `null` (2.3.1: the address FinStats connects to is usually one inside the house, and is not told to
+everybody signed in), except to a Jellyfin administrator, who gets that address. It is `null` before Jellyfin is set up. The context menu offers "Open in Jellyfin" on any link to a title
 with it, where the answer that drew the link had no `jellyfin_link` to give.
 
 # v2.3: The live channel
@@ -1992,7 +2005,8 @@ Who the connection speaks for is read again at least every 30 s, and at once whe
 sign-in is changed, a key revoked, a session signed out, or Jellyfin's users read: what it may see narrows on the next
 frame, and a credential that no longer opens FinStats closes it with code `4401`. A sign-in, a sign-out, a revoked key
 or one person's grants ask only the connections they concern to look again (2.3.1). A frame the page sends is at most
-4 KB. FinStats pings every 25 s (a proxy
+4 KB, and a page may send 20 messages a second, 40 in a burst: past that the connection is closed with code `1008`. What
+`subscribe` and `visible` ask for is answered at most once a second (2.3.3). FinStats pings every 25 s (a proxy
 closes a socket that says nothing) and drops a connection that has answered nothing for 80 s.
 
 **Fallback.** A page that cannot open the socket, or loses it, polls the endpoints above at the same intervals as before
@@ -2114,7 +2128,7 @@ of a public profile. So is anything that would switch off what notices a leaked 
 it did: `PUT /api/settings` changing `backup_keep`, `backup_every_d`, `merge_window_s`, `home_addresses`,
 `travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass; a schedule left out is changed),
 `PUT` and `DELETE /api/tasks/{id}/triggers` for those three jobs, `POST /api/security/alerts/resolve-all`,
-`POST /api/security/alerts/{id}/resolve` with `mute`, and `PUT /api/backups/{name}` with `deleted: true`.
+`POST /api/security/alerts/{id}/resolve` (2.3.3; before, only with `mute`), and `PUT /api/backups/{name}` with `deleted: true`.
 
 ## Work started by hand waits its minute
 
@@ -2132,8 +2146,8 @@ and 12 words of `q`.
 - `GET /api/server/capacity`: `by_day` without `see_everyone` (*v2.3: Capacity*).
 - `GET /api/downloads`: `problems[].error` is a kind of failure, not the service's words, for anybody but a Jellyfin
   administrator; a key in a queue's words is blanked by its shape as well as its name.
-- `/api/auth/me`: `jellyfin_details` is `null` until a public address for Jellyfin is set; `item.jellyfin_link` falls back
-  to the address FinStats reads Jellyfin at only for administrators.
+- `/api/auth/me`: `jellyfin_details`, like `item.jellyfin_link`, falls back to the address FinStats reads Jellyfin at only
+  for administrators; for everybody else it is `null` until a public address for Jellyfin is set.
 - `GET /api/events` and `failed_logins`: somebody else's rows need `see_everyone`, an address in them `see_network`.
 - `DELETE /api/import/tautulli` needs `manage` and `see_everyone`, as the rest of the board does.
 - A page number far past the end of any paginated list is an empty page, not an error.
