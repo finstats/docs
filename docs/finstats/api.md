@@ -1733,6 +1733,10 @@ does would outlast it. A key that holds `edit` of a group has `read` too.
 | `POST /api/setup/test` | no credential |
 | `POST /api/setup` | no credential |
 | `POST /api/auth/login` | no credential |
+| `GET /api/auth/quick-connect` | no credential |
+| `POST /api/auth/quick-connect` | no credential |
+| `POST /api/auth/quick-connect/{id}` | no credential |
+| `DELETE /api/auth/quick-connect/{id}` | no credential |
 | `POST /api/auth/logout` | no credential |
 | `GET /api/auth/me` | any key |
 | `GET /api/keys/verify` | any key |
