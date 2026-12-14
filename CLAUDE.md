@@ -29,7 +29,7 @@ mkdocs.yml          the site, its theme and the nav; every page is listed in nav
 docs/index.md       the front page
 docs/finstats/      finstats: install, features, privacy, imports/ (index and one page per tracker), settings, updating, faq, tour,
                     security, reporting-security, api, contributing
-docs/finui/         FinUI: index, create, using, icons, blocks
+docs/finui/         FinUI: index, create, using, icons, blocks, phone
 docs/finmotion/     FinMotion: index, install, springs, layout
 docs/assets/        screenshots/, logo.svg, fonts/ (Inter and JetBrains Mono, OFL, licences beside them), extra.css
 docs/javascripts/   sheet-drag.js: on a phone, a drag closes the menu sheet and a tap on the bar opens the menu
