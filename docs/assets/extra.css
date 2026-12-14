@@ -121,6 +121,8 @@
 .md-typeset .md-typeset__table table:not([class]) { border: 1px solid var(--fs-line); border-radius: 10px; font-size: .72rem; }
 .md-typeset .md-typeset__table th { background-color: var(--fs-panel); }
 .md-typeset .md-typeset__table td { border-top: 1px solid var(--fs-line); }
+/* In a table of names and explanations, a name is never cut in two. */
+.md-typeset .fs-stack td:first-child code { white-space: nowrap; }
 .md-typeset img { border-radius: 8px; }
 
 /* Buttons: the accent filled for the first, an outline for the rest. */
@@ -197,7 +199,7 @@
   .md-sidebar--primary .md-nav--primary > .md-nav__title {
     position: relative; border-top-left-radius: 14px; border-top-right-radius: 14px; padding-top: 1rem;
   }
-  .md-sidebar--primary .md-nav--primary > .md-nav__title::before {
+  .md-sidebar--primary .md-nav__title::before {
     content: ""; position: absolute; top: .4rem; left: 50%; transform: translateX(-50%);
     width: 2.2rem; height: .22rem; border-radius: .22rem; background: var(--md-default-fg-color--lighter);
   }
@@ -229,4 +231,16 @@
 }
 @media screen and (max-width: 76.1875em) and (prefers-reduced-motion: reduce) {
   .md-search__inner, [data-md-toggle="search"]:checked ~ .md-header .md-search__inner { transition: none !important; }
+}
+
+/* On a phone, a table of names and long explanations: each name over its text, at the page's whole width. */
+@media screen and (max-width: 44.984375em) {
+  .fs-stack .md-typeset__table { display: block; }
+  .fs-stack .md-typeset__table table:not([class]) { display: block; }
+  .fs-stack thead { display: none; }
+  .fs-stack tbody, .fs-stack tr { display: block; }
+  .fs-stack tbody tr { padding: .6rem .8rem; border-top: 1px solid var(--fs-line); }
+  .fs-stack tbody tr:first-child { border-top: 0; }
+  .md-typeset .fs-stack .md-typeset__table td { display: block; padding: .1rem 0; border: 0; }
+  .fs-defaults td:nth-child(2)::before { content: "Default: "; color: var(--md-default-fg-color--light); }
 }
