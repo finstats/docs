@@ -20,3 +20,9 @@ transition, a keyframe and a script move alike:
 import { play } from './finmotion/core/finmotion.js';
 play(el, [{ opacity: 0 }, { opacity: 1 }], 'drift');
 ```
+
+## A drawer held by the finger
+
+A FinUI drawer that rises from the bottom can be dragged by its head. It follows the finger down, and upwards it gives
+like a band. Let go after a small pull, and **drift** takes it home from where it was left. Flick it down, or drag it past
+half its height, and **glide** takes it away, as its × does.
