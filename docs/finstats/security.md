@@ -39,18 +39,22 @@ forgive the guesses before it. Behind a reverse proxy, the address is the one th
 so that a picture the browser fetches by itself, such as a Recap card, is drawn in it; it says nothing about who you are.
 
 **API keys.** Anyone signed in may make keys for themselves under Settings → API keys, for a script,
-a dashboard or a phone's calendar. A key is a second credential for the same person and nothing
-more: it is resolved at the one place a session is, reads that person's name, administrator flag and
-permissions live on every request, and so can never open more than its maker could at that moment:
-lose the right to sign in and every key you hold stops with it. Keys are shown once and stored
-hashed; they can be given an expiry, are revoked with one click (an administrator can revoke
-anyone's), and a request made with a key can neither make nor revoke keys, so a leaked key has no
-successors. Nor can a key do anything that would outlast it: grant permissions, change who may sign in or what is
-public, publish a profile, restore a backup or put one in the trash, add, change, test or remove a Sonarr, Radarr or Seerr
-connection, or make, change or remove a notification destination. Nor can it switch off what would give it away: resolve a
-security alert, change the home addresses or the travel rules, or how often the users, the activity log and the backups are
-read and written. Those need a signed-in browser. A key travels in the `Authorization` header, with one
-exception, next.
+a dashboard, an assistant or a phone's calendar. A key says what it may do, one permission at a time (*Activity: Read*,
+*Tasks: Edit*), whether it reads its maker's own data or everybody's, which addresses it may or may not be used from, and
+when it begins and ends. It is judged at the one place a session is, against one table of every endpoint and what it takes,
+where an endpoint that is not in the table is refused to every key. And it can never open more than its maker could at that
+moment: their name, administrator flag and permissions are read on every request, so lose the right to see everybody and
+your keys lose it too, lose the right to sign in and they all stop. What a key was not given is missing from the answers as
+well: without *Network addresses* no play holds an IP address. Keys are shown once and stored hashed. One can be changed, given
+a new secret, which stops the old one at once, or revoked (an administrator can revoke anyone's), and a request made with a
+key can do none of these, so a leaked key has no successors. Nor can a key do anything that would outlast it: grant
+permissions, change who may sign in or what is public, publish or take down a profile, restore a backup or put one in the
+trash, add, change, test or remove a Sonarr, Radarr or Seerr connection, or make, change or remove a notification
+destination. Nor can it switch off what would give it away: resolve a security alert, change the home addresses or the travel
+rules, or how often the users, the activity log and the backups are read and written. Those need a signed-in browser. A key
+used from an address it may not be used from is refused, and the audit log says so. Behind a reverse proxy the address is the
+one a proxy named in `FINSTATS_TRUST_PROXY` saw; with any other proxy in between there is no address to judge, and a key with
+an address list is refused. A key travels in the `Authorization` header, with one exception, next.
 
 **Public profiles (the one read without an account).** Everything else FinStats answers needs a
 session or a key. The exception is `/u/<link>` and the API behind it, and it is closed until a Jellyfin
@@ -144,8 +148,9 @@ adds on its own.
 
 **The calendar feed** (`/api/calendar.ics`) is the one address FinStats accepts a credential in:
 a subscribed calendar can send no header. So the feed reads `?key=`, never the cookie (a link can
-not open it in a browser that happens to be signed in), and only a key with the `calendar` scope is taken from the
-address; it opens the feed and refuses everything else. Any other key goes in the header. The feed itself names nobody: the question
+not open it in a browser that happens to be signed in), and only a key that opens the feed and nothing else is taken from the
+address. Such a key can never be changed into one that opens more, since its address is in every log on the way. Any other key
+goes in the header. The feed itself names nobody: the question
 it asks the database carries no user name or count. Treat the address like the key it holds; revoke
 the key and the address is dead.
 

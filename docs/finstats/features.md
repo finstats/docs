@@ -132,8 +132,9 @@ Everything the pages know, a script can ask. Make a key under **Settings → API
 curl -H "Authorization: Bearer fs_…" https://finstats.example/api/stats/overview?days=30
 ```
 
-A key is you: it sees what you may see and no more, dies when your access does, and is shown once. Make one
-with the *calendar* scope and your phone can subscribe to **what is coming**: every episode and film Sonarr
+You choose what a key may do, one permission at a time, whether it sees everybody or only you, where it may be used from
+and for how long. It never sees more than you may yourself, dies when your access does, and is shown once. Make one from
+the *Calendar* template and your phone can subscribe to **what is coming**: every episode and film Sonarr
 and Radarr expect, as a calendar you carry with you, without that key opening anything else. And every change
 made in FinStats (a sign-in, a setting, a key, a backup, an import) is on record under **Server → Audit**,
 with who did it and from where.
