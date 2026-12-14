@@ -126,7 +126,7 @@ the dashboard, on each profile ("most often with"), and as a small mark on every
 over time, each person's share, and the recent evenings. An evening of three counts for each of its pairs.
 
 ## Use it from outside
-Everything the pages know, a script can ask. Make a key under **Settings → API keys** and send it as a header:
+Everything the pages know, a script can ask. Make a key under **Settings → API and MCP** and send it as a header:
 
 ```sh
 curl -H "Authorization: Bearer fs_…" https://finstats.example/api/stats/overview?days=30

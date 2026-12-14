@@ -52,7 +52,7 @@ the line in the audit log (which says it was with Quick Connect).
   you into typing theirs is in FinStats as you. That is how Quick Connect works in every Jellyfin app. If you would rather not
   have it, an administrator can switch it off in Jellyfin (Dashboard → General), and FinStats stops offering it.
 
-**API keys.** Anyone signed in may make keys for themselves under Settings → API keys, for a script,
+**API keys.** Anyone signed in may make keys for themselves under Settings → API and MCP, for a script,
 a dashboard, an assistant or a phone's calendar. A key says what it may do, one permission at a time (*Activity: Read*,
 *Tasks: Edit*), whether it reads its maker's own data or everybody's, which addresses it may or may not be used from, and
 when it begins and ends. It is judged at the one place a session is, against one table of every endpoint and what it takes,
