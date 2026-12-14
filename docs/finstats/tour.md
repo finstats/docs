@@ -302,8 +302,8 @@ Each browser picks its own menu under Settings → Appearance: one of eight on a
 
 On a phone, the menus that rise from the bottom (the tab bar's, Peek and the address bar's) have a handle to drag. Pull it
 down a little and let go, and the menu stays. Flick it down, or drag it past half its height, and it closes; so does a tap
-on the handle. Peek has two heights: drag it up to open it whole, and down once to the short one and once more to close it; a tap on its
-handle goes between the two heights.
+on the handle. Peek has two heights: drag it up to open it whole, then down once for the short one and once more to
+close it; a tap on its handle goes between the two.
 
 ### Sidebar (the default)
 
