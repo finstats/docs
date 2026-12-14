@@ -1,18 +1,29 @@
 /*
  * Phones: the menu is a sheet that rises from the bar at the bottom, and a drag down on its title closes it. The
- * drag starts on the title only, so scrolling the list is untouched. It sets inline !important transforms because
+ * drag starts on the title at its top only (inside a section, that section's), so scrolling the list is untouched. It sets inline !important transforms because
  * the stylesheet's open and closed states are !important. Listening on document survives instant navigation,
  * which swaps the sidebar without a page load.
+ *
+ * Let go, it closes when it was flicked down or is past half its height, as FinUI's sheets do; a small pull goes back.
  */
 (function () {
   var bp = window.matchMedia("(max-width: 76.1875em)");
-  var HANDLE = ".md-sidebar--primary .md-nav--primary > .md-nav__title";
+  var HANDLE = ".md-sidebar--primary .md-nav__title";
 
   var sheet = null;
   var startY = 0;
   var delta = 0;
   var dragging = false;
   var active = false;
+  var moves = []; // where the finger was, and when
+
+  // How fast the finger went over its last 100 ms, in px/ms, down positive. Held still before it was let go: 0.
+  function speed(now) {
+    var late = moves.filter(function (m) { return now - m.t <= 100; });
+    if (late.length < 2) return 0;
+    var a = late[0], b = late[late.length - 1];
+    return b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;
+  }
 
   function drawer() {
     return document.getElementById("__drawer");
@@ -28,12 +39,15 @@
     dragging = false;
     delta = 0;
     startY = e.touches[0].clientY;
+    moves = [{ y: startY, t: e.timeStamp }];
     sheet.style.setProperty("transition", "none", "important");
   }, { passive: true });
 
   document.addEventListener("touchmove", function (e) {
     if (!active || !sheet) return;
-    delta = Math.max(0, e.touches[0].clientY - startY); // down only
+    var y = e.touches[0].clientY;
+    moves.push({ y: y, t: e.timeStamp });
+    delta = Math.max(0, y - startY); // down only
     if (delta > 6) dragging = true;
     if (dragging) {
       e.preventDefault(); // neither the page scrolls nor the title's tap closes it
@@ -51,8 +65,11 @@
     if (!dragging) return; // a plain tap closes it the usual way
     if (e && e.cancelable) e.preventDefault();
 
-    if (delta > Math.min(140, s.offsetHeight * 0.28)) {
-      // Far enough: the rest of the way down, then closed.
+    var v = speed(e.timeStamp);
+    // A touch the browser took (touchcancel) was not let go by anybody, and one thrown back up stays.
+    var away = e.type !== "touchcancel" && v >= -0.3 && (delta > s.offsetHeight / 2 || (delta > 24 && v > 0.5));
+    if (away) {
+      // Flicked, or past half: the rest of the way down, then closed.
       s.style.setProperty("transform", "translateY(100%)", "important");
       var closed = false;
       var done = function (ev) {
@@ -67,7 +84,7 @@
       s.addEventListener("transitionend", done);
       setTimeout(done, 350); // in case transitionend never comes
     } else {
-      s.style.removeProperty("transform"); // not far enough: back up
+      s.style.removeProperty("transform"); // a small pull: back up
     }
     dragging = false;
   }
