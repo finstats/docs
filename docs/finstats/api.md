@@ -1243,7 +1243,9 @@ socket that is not carrying. Nothing else about the API changes: the same rows, 
 Each transport does the half it is good at. **Nothing playing:** FinStats listens and asks for nothing at all. Jellyfin sends a session
 list when something changes and nothing in between, so a quiet server is a quiet socket and not a broken one. **Something playing:**
 FinStats reads `/Sessions` every `active_interval_s`, because a pause, a seek or a track change is only as sharp as the gap between two
-sightings, and because the push carries no `ActiveWithinSeconds`; asking is what ends a play whose client vanished. **Everything paused:**
+sightings, and because the push carries no `ActiveWithinSeconds`; asking is what ends a play whose client vanished. Jellyfin goes on moving such a
+play along for five to ten minutes, so one whose player had been silent for more than four when it ended is kept as ending where the
+player was last heard (2.4.0). **Everything paused:**
 back to listening after three readings in a row of it, since a frozen position is nothing for a server to report; a single `/Sessions` read stands as a net
 (after a minute of silence, and in any case every five minutes), and anyone starting again is pushed and answered within about a
 second. Silence means *nothing heard and nothing asked*: a push, a read of FinStats' own and a fresh subscription all start the minute
@@ -1260,6 +1262,9 @@ not is polled meanwhile, but not written off: the connection is kept and stays s
 and the first real push settles it. Neither that silence nor an app left open with nothing playing is ever evidence against the socket. The two never
 run at once: FinStats sends Jellyfin `SessionsStop` for as long as it is polling (otherwise the same list would arrive twice, and the
 pushed copy is not compressed) and subscribes again on the pass where the last play ends.
+
+A sign-in to FinStats does not touch the socket: it is put to Jellyfin as another device (the id with `-sign-in`, 2.4.1), since Jellyfin
+ends every session of a device when one of its tokens is signed out.
 
 A socket that closes, says nothing at all for 90 s (not even an answer to a keep-alive), or never answers `SessionsStart` with a first
 session list drops FinStats back to polling at `active_interval_s` / `idle_interval_s` on the next pass, and it keeps trying to reconnect.
@@ -1957,7 +1962,7 @@ of the page's own; otherwise as any request). Credentials are the session cookie
 client that is not a browser; **never a key in the address** (the calendar feed's `?key=` is that feed's alone) and never
 a calendar key (`403`). An `Origin` that is not FinStats' own is refused (`403`), exactly as for a write, so a page on
 another site cannot open it with the cookie its browser would attach; behind a reverse proxy `X-Forwarded-Host` counts
-only with `FINSTATS_TRUST_PROXY`. No credential `401`, a request that is not an upgrade `426`. One person holds at most
+only with `FINSTATS_TRUST_PROXY`. `X-Forwarded-Proto: wss` counts as `https` (2.4.0), as some proxies write the socket's own scheme. No credential `401`, a request that is not an upgrade `426`. One person holds at most
 20 connections (a tab each): the twenty-first is let in and their oldest is closed with code `4429`, as the oldest
 session gives way to a new sign-in. A page in a browser's back/forward cache keeps its socket until the browser lets
 the page go, so a seat it holds must not stand in anybody's way. A page closed with `4429` polls, as below.
@@ -2025,7 +2030,8 @@ read, never on a request; `null` before the first time.
 ```jsonc
 {
   "computed_at": 1767225600,
-  "busiest": [Moment],          // the busiest moment of each spell of playing, busiest first (at most 5): streams, then transcodes
+  "busiest": [Moment],          // the busiest moment of each spell of playing, busiest first (at most 5): streams, then transcodes; a
+                                // spell ends when nothing plays, or when nothing has started or ended for six hours (2.4.1)
   "recent": Moment | null,      // the busiest of the last `recent_days`
   "recent_days": 90,
   "free_space_reported": true,  // Jellyfin 10.11 and newer report it; without it there are no disks, growth only

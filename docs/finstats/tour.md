@@ -123,6 +123,16 @@ layout. Both themes, and nothing on it moves.
 
     ![An episode, on a phone](../assets/screenshots/pages/mobile/title-episode.png){ loading=lazy width="390" }
 
+## People
+
+=== "Desktop"
+
+    ![People, on a desktop](../assets/screenshots/pages/desktop/people.png){ loading=lazy }
+
+=== "Phone"
+
+    ![People, on a phone](../assets/screenshots/pages/mobile/people.png){ loading=lazy width="390" }
+
 ## A person in the cast
 
 === "Desktop"
@@ -192,6 +202,16 @@ layout. Both themes, and nothing on it moves.
 === "Phone"
 
     ![Recap, on a phone](../assets/screenshots/pages/mobile/recap.png){ loading=lazy width="390" }
+
+## Play your year
+
+=== "Desktop"
+
+    ![The last slide of the year as a story, the card to save, on a desktop](../assets/screenshots/pages/desktop/play-your-year.png){ loading=lazy }
+
+=== "Phone"
+
+    ![The last slide of the year as a story, the card to save, on a phone](../assets/screenshots/pages/mobile/play-your-year.png){ loading=lazy width="390" }
 
 ## Pipeline: requests
 

@@ -23,7 +23,7 @@ and your year in review. One small container, no database server, set up in two 
 FinStats is a playback-statistics server for **Jellyfin**: one small program with the web interface built in, beside
 your server. It watches what is playing, keeps the history, and turns it into answers: who watches what, which client
 transcodes everything it touches, how full the disks are getting, who watched together, and each person's year. It
-only ever reads from Jellyfin.
+only reads from Jellyfin, but for one job an administrator can start by hand: fetching portraits that are missing.
 
 ## Private by default
 
