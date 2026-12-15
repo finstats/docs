@@ -33,6 +33,8 @@ people who speak them are welcome.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **Is it dubbed?** Every title shows the languages of its audio and subtitle tracks. A show says how far a dub goes
   ("English: 13 of 26 episodes"), and each episode lists its own, so you know before you start.
+- **Do you watch it in the original?** Since 2.4.0, with Jellyfin 12 or newer, a title names the language it was made in,
+  and the Playback page shows how much was watched in it and how much in another.
 - **What is my library made of?** Resolutions, codecs, HDR, size per decade, what was added when,
   and the big one: **titles nobody has ever watched**, sorted by how much space they take. For every library at once,
   or only the ones you pick.
@@ -45,10 +47,19 @@ claims, a dub that covers two seasons and not the third, and titles Jellyfin nev
 what is fine on purpose, with a note; it comes back by itself if the files change. FinStats only reports: it never
 deletes, rescans or fixes anything.
 
+**Everybody in it.** Since 2.4.0 the **People** page lists every actor and director in your libraries, with their
+portraits: search by name, sort by name or by how many titles they are in, or keep to actors or directors. Each leads
+to the person's own page.
+
+**Faces missing?** Some Jellyfin servers never attach a picture to people they saved long ago, and Jellyfin's own
+refresh does not help. Since 2.4.0 an administrator can run **Fetch missing portraits** under Settings → Tasks: FinStats
+asks Jellyfin to download a picture for every actor and director in your libraries who has none. It is the only thing
+FinStats ever changes on your server, and only when you press Run.
+
 ## Will it cope?
 **Server → Capacity** answers from what FinStats has already seen. The busiest moments on record: how many streams at
 once, how many of them transcoded, and whether Jellyfin used hardware for it (a history imported from Tautulli is
-Plex's, and is left out). How fast each disk fills with what is
+Plex's, and is left out). Each evening counts once, also when a play was left paused into the next. How fast each disk fills with what is
 added ("films grew 41 GB a month over the last six months; at that pace about nine months of space are left"), where
 Jellyfin 10.11 or newer reports free space. A file that replaced another, such as an upgrade from Radarr or Sonarr,
 counts only by what it is bigger. And what that says about the server's own settings: transcodes that never
@@ -159,6 +170,17 @@ asked for through Seerr and what came of it, and how the year compares with the 
 or all of them as a ZIP. A card never names anybody else: the people you watched with are named in
 the app and nowhere that leaves it. Publish your year on your public profile and anyone with the link
 sees the same cards. In December, when the year is ready, FinStats can tell you so.
+
+**Play your year.** Since 2.4.0 the recap also plays as a story you watch full screen, one idea at a time,
+over a moving backdrop: the first thing you watched, the hours counting up, your biggest month, how old
+your titles are, your viewing personality on a spinning cube, a countdown of your top shows that dives
+into a wall of your posters, a stack of films to flip through, your top actors as trading cards out of a
+foil pack you slide to tear open, the shows you discovered, your records, a time machine through the
+years before, and a card to save at the end. Your show, film and actor of the year stay dark until they
+are told, and nothing moves on until you do. Under it play the titles' own theme songs, where Jellyfin
+has them (they come through FinStats, from your own server), and a quiet score where it has none.
+The volume is in the corner, and your browser remembers it. It fits every phone, upright or held sideways: sideways,
+the picture stands beside the words, as it does on a computer.
 
 Each person sees only their own. Administrators can open another person's recap, and the whole server's
 year (titles and totals, nobody ranked or named); nobody else can, whatever permissions they hold.

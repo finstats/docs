@@ -30,7 +30,8 @@ docker exec -u 1000 finstats finstats backup
 FinStats checks a sign-in against Jellyfin, but first against what it last read of Jellyfin's users (every 15 minutes,
 or at once with **Run** on *Sync users* under **Settings → Tasks**). A name Jellyfin does not have, has disabled or
 removed, or that may not use FinStats (Settings → Access) is told "Wrong username or password" without Jellyfin being
-asked, so nobody can lock a Jellyfin account through FinStats. That is also why somebody you have only just added to
+asked, so nobody can lock a Jellyfin account through FinStats, nor find out which names exist. The same words come back
+while FinStats holds off after many wrong passwords in a row: when you are sure yours is right, wait a minute and try again. That is also why somebody you have only just added to
 Jellyfin can sign in after the next users read, not before.
 
 Somebody whose Jellyfin account has *Allow remote connections to this server* switched off may sign in to FinStats only
@@ -59,7 +60,7 @@ and run nothing you do not trust on the same hostname.
 Pages keep themselves current over a WebSocket (`/api/live`), so let the proxy pass upgrades on. Caddy and Traefik do
 it by themselves; nginx needs these lines in the `location` (the last three also tell FinStats which name and scheme the
 page was asked for, which decides its session cookie, and who asked: without the last one everybody behind the proxy shares
-one sign-in limit):
+one sign-in limit, and people Jellyfin keeps to the home network cannot sign in through it):
 
 ```nginx
 proxy_http_version 1.1;

@@ -14,6 +14,7 @@ kind, each an entry of its own in its list. Each is one block with switches, not
 - **Dashboard**: numbers with sparklines over a week of watch time, a year of plays, the top titles, when people watch, activity and downloads.
 - **Account**: a setup wizard, settings with a slider, a stepper and choices, a notifications centre, a profile and a two-step code.
 - **Library**: filters, a grid of titles, search results, a person's page and an import.
+- **Phone**: a phone's screen with the app's menu in any of its styles and a [jump bar](phone.md#a-jump-bar), the menu or the list open.
 
 They are the cards FinUI create draws a preset on, each in several of its ways (`blocks/blocks.js`, laid out by
 `blocks/blocks.css`). Each block's page shows it and its code in the same place, the code with only what is switched on:

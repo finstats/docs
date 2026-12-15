@@ -110,6 +110,7 @@ nav:
       - Using it: finui/using.md
       - Icons that move: finui/icons.md
       - Blocks: finui/blocks.md
+      - On a phone: finui/phone.md
   - FinMotion:
       - finmotion/index.md
       - Install: finmotion/install.md

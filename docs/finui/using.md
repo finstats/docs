@@ -62,6 +62,6 @@ Then load FinMotion's stylesheet after all of FinUI's, and call `motion()` once:
 </script>
 ```
 
-The components FinMotion has a part for move from then on, the ones drawn later too. Leave FinMotion out and FinUI is as it
+The components FinMotion has a part for move from then on, the ones drawn later too; a phone's sheets keep FinUI's own slide. Leave FinMotion out and FinUI is as it
 ships: still, plain and whole. FinMotion can also be used on its own, without FinUI, since its springs and its script move
 anything; [its install page](../finmotion/install.md#on-its-own) says how.

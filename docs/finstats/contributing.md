@@ -25,7 +25,8 @@ A question about installing or running FinStats belongs in
 Knowing this saves you from building something that cannot be merged.
 
 - **Read-only towards Jellyfin.** FinStats never changes anything on your server and never starts a scan.
-  The one write it ever makes is creating its own API key during setup.
+  It writes in two places only: creating its own API key during setup, and the administrator's "Fetch missing
+  portraits" job (`portraits.rs`). Any new write needs the owner's decision.
 - **Light.** One binary, a bundled SQLite database, under 100 MB of memory. No database server, no queue, no
   cache service. A change that needs a second container will not be merged.
 - **Private.** No telemetry, no accounts, nothing loaded from other hosts. By default the only request it makes
@@ -104,7 +105,7 @@ HTTP contract.
 
 ## A local Docker setup
 
-FinStats only reads from Jellyfin, so developing against your real server is safe. A throwaway one is still
+FinStats only reads from Jellyfin (unless you run Fetch missing portraits), so developing against your real server is safe. A throwaway one is still
 nicer: you can create users, break things and reset it without anyone noticing. This runs your working tree
 as an image next to a throwaway Jellyfin, on a private network, with its own data folder. Nothing here
 touches a production container or its data. Compose is not needed.

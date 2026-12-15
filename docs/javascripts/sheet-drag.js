@@ -4,7 +4,7 @@
  * the stylesheet's open and closed states are !important. Listening on document survives instant navigation,
  * which swaps the sidebar without a page load.
  *
- * Let go, it closes when it was flicked down or is past half its height; a small pull goes back.
+ * Let go, it closes when it was flicked down or is past half its height, as FinUI's sheets do; a small pull goes back.
  */
 (function () {
   var bp = window.matchMedia("(max-width: 76.1875em)");

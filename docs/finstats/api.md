@@ -19,7 +19,8 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
   calendar-scoped key anywhere but the feed, and any key on a write that needs a signed-in browser, below),
   `404` = not there, **or not yours to see** (a library or title Jellyfin hides from the caller answers exactly as one
   that does not exist), `409` = wrong state (e.g. already configured), `428` = the setup code is missing or wrong,
-  `429` = too soon (the sign-in limit, and work started by hand: see *v2.3.1*).
+  `429` = too soon (the sign-in limit of an address, and work started by hand: see *v2.3.1*; past the server's own limit a
+  sign-in is a `401` like any other, which says nothing of whether the name exists).
 - **Headers**: every answer carries a `Content-Security-Policy` (`img-src 'self' data:`), `Cross-Origin-Opener-Policy:
   same-origin` and a `Permissions-Policy`; every `/api` answer also `Cross-Origin-Resource-Policy: same-origin`, and
   `Cache-Control: no-store` unless it sets a `Cache-Control` of its own (pictures, the calendar, public cards).
@@ -81,8 +82,9 @@ that is not the home network's, and their session or key is `401` from there on 
 Home is a private network or the household's looked-up public address; an address entered by hand in the home
 addresses counts for plays, not for this. Behind a proxy that `FINSTATS_TRUST_PROXY` does not name, such a person is
 refused whenever the proxy sends `X-Forwarded-For`, since FinStats cannot tell where they are. The limit is 10 attempts per address (an IPv6 /64 is one) and 50 per IPv6 /48 in five
-minutes, and past 60 failures a minute on the whole server every attempt is `429` until the minute is out (only attempts put to
-Jellyfin count, those waiting on its answer included); a limiter that
+minutes, and past 60 failures a minute on the whole server nothing more is put to Jellyfin until the minute is out: every attempt is
+then the same `401` as a wrong password, whose message says to try again in a minute (2.4.0; only attempts put to
+Jellyfin count, those waiting on its answer included). A limiter that
 is full refuses a new address rather than forget an old one, and a sign-in that works does not clear the count. Behind
 a reverse proxy the address is the last `X-Forwarded-For` entry that is not one of the proxies `FINSTATS_TRUST_PROXY`
 names, and the header is believed only from those.
@@ -158,10 +160,15 @@ for `kind=users`, which has no viewers to count, the default order). Any other `
   "transcode_reasons": [Bucket], "hw_accel": [Bucket],
   "video_codecs": [Bucket], "audio_codecs": [Bucket], "resolutions": [Bucket],
   "video_ranges": [Bucket], "containers": [Bucket], "audio_channels": [Bucket],
-  "clients": [Bucket], "subtitles": [Bucket]   // subtitle language, "None" when off
+  "clients": [Bucket], "subtitles": [Bucket],  // subtitle language, "None" when off
+  "original_audio": [Bucket]                    // since 2.4.0: "original" and "another", in that order; see below
 }
 // Bucket = {"name": "hevc", "plays": 0, "watch_s": 0}; sorted by plays desc, max 12, tail folded into "Other"
 ```
+
+`original_audio` splits the video plays by whether the selected audio track was in the language the title was made in
+(for an episode, its show's). A play whose title or track names no language is in neither, a side without plays is left
+out, and the list is empty when there is nothing to compare: Jellyfin names original languages from 12.0.
 
 ## Activity
 
@@ -282,6 +289,10 @@ titles, and breaks ties: more first). Matched like titles, by name only. Open to
   from the cache is fetched by one request while others wait, and one Jellyfin failed to give is not asked for again
   for 30 seconds.
 - `GET /api/img/user/{id}?w=96`
+- `GET /api/theme/item/{id}` (2.4.0): a show's or a film's theme song, the first of Jellyfin's `ThemeSongs` for it,
+  as stored (never transcoded), with its own `Content-Type` and `Cache-Control: private, max-age=86400`. `404` when it
+  has none, for an id FinStats does not hold or that is not one, and when Jellyfin hides the title from the caller; `502`
+  when Jellyfin cannot give it, and `503` when too many are being sent at once. The recap's story plays it.
 
 A picture FinStats knows the Jellyfin image tag of is cached under that tag and answered with `ETag` and
 `Cache-Control: private, no-cache`: the browser asks again every time and gets `304` while the picture is the same.
@@ -317,7 +328,7 @@ changing `group_window_s` is work started by hand: a manager does it at most onc
 `GET /api/tasks`
 ```jsonc
 {"tasks": [ {"id": "sync_users" | "sync_libraries" | "sync_events" | "sync_server" | "sync_userdata" | "sync_changes"
-                   | "sync_upcoming" | "sync_requests" | "sync_grabs" | "backup" | "restore" | "geoip"
+                   | "sync_upcoming" | "sync_requests" | "sync_grabs" | "backup" | "restore" | "geoip" | "people_images"
                    | "import" | "import_streamystats" | "import_tautulli",
              "state": "idle" | "running" | "ok" | "error",
              "message": "Fetching items 4,500 / 13,900", "progress": 0.32|null,
@@ -336,7 +347,7 @@ Every job that runs by itself carries triggers, the way Jellyfin's scheduled tas
 `"time_zone": "Europe/London"` (the zone times of day are in: FinStats' `TZ`) and, on every task:
 
 ```jsonc
-{"schedulable": true,              // false for the three imports and restore: each needs a file
+{"schedulable": true,              // false for the three imports and restore (each needs a file), and for people_images
  "runnable": true,                 // POST /api/tasks/{id}/run starts it
  "triggers": [{"type": "after_scan"}, {"type": "interval", "every_s": 604800}],
  "custom": false,                  // false: these are the defaults, from the settings before 2.0.4
@@ -411,12 +422,16 @@ empty file or one that is not a Tautulli database, including one with anything b
 table, a generated or hidden column) or ids that repeat; `409` while an import or a restore runs, or while another
 Tautulli upload is arriving. A zip is unpacked no further than the size it claims.
 
-`GET /api/import/tautulli` → `{"board": … | null}`: the board of a backup still waiting for its wires.
+`GET /api/import/tautulli` → `{"board": … | null, "misplaced": 0}`: the board of a backup still waiting for its wires, and how
+many of the last import's plays somebody else has too, from an import where that Plex user was wired to another person.
+`POST /api/import/tautulli/misplaced` `{"trash": true|false}` → `{"ok": true, "moved": 3}`: those copies into the trash, or left
+as they are. Not asked about again until the next import finds some.
 `DELETE /api/import/tautulli` → `{ok:true}`: put it away, removing the file.
 
 `POST /api/import/tautulli/run` with `{"wires": [{"plex_user_id": 101, "jellyfin_user_id": "…"}]}` →
 `202 {ok:true}`, then task `import_tautulli`, whose `result` holds
-`{"plays_imported","plays_skipped","not_wired","other_media","users_wired"}`. `not_wired`: viewings
+`{"plays_imported","plays_skipped","plays_extended","misplaced","unreadable_rows","not_wired","other_media","users_wired"}`.
+`plays_extended`: viewings already here that were continued since, given the time since. `not_wired`: viewings
 of Plex users without a wire, which stay behind; `other_media`: music, clips, photos and Live TV,
 which are not imported. A Plex user may have one wire; several may go into one Jellyfin user. `400`
 for no wire, a Plex user wired twice, or either end naming somebody who is not there; `409` when no
@@ -577,6 +592,22 @@ same for everyone, so this is open to anyone signed in and says nothing about pl
 `type` narrows to one kind, `q` keeps the titles whose name has every word typed. `sort` is `name` (default, case
 ignored), `year`, `added` or `size`; anything else is by name.
 
+## `GET /api/people?kind=&q=&sort=&dir=&page=`: everybody in the libraries
+
+Since 2.4.0: every actor and director credited on a title the library still holds and the caller may see (library
+access, as everywhere), once each, sixty a page. Open to anyone signed in; nothing about plays.
+
+```jsonc
+{ "total": 4210, "page": 1, "page_size": 60,
+  "kinds": [ {"kind": "Actor", "count": 4002}, {"kind": "Director", "count": 388} ],   // whatever the filter
+  "items": [ {"id", "name", "has_image", "titles",      // titles: the visible ones they are credited on
+              "is_actor", "is_director"} ] }
+```
+
+`kind` is `Actor` or `Director` (somebody with that credit, counted on all their titles), `q` keeps the people whose
+name has every word typed. `sort` is `name` (default, case ignored) or `titles` (`dir=desc` for the most first); anything
+else is by name.
+
 ## `GET /api/server` 🔒: the Jellyfin server itself
 
 ```jsonc
@@ -596,7 +627,7 @@ New task ids in `/api/tasks`: `sync_server` (server info, plugins, tasks, device
 
 - `GET /api/users/{id}` gains `"genres": [Bucket]` and `"jellyfin": {"played_movies": 0, "played_episodes": 0, "favorites": 0} | null` (Jellyfin's own flags; covers history from before FinStats).
 - `GET /api/items/{id}` → `item` gains `"studios": ["…"]`, `"external": [{"label": "IMDb", "url": "https://…"}]`, `"bit_depth"`, `"framerate"`; top level gains
-  `"played_by": [{"user_id","user_name","last_played_at": 0|null,"is_favorite": false}]` (Jellyfin's played flags; admins see everyone, others only themselves).
+  `"played_by": [{"user_id","user_name","last_played_at": 0|null,"is_favorite": false}]` (Jellyfin's played flags, a favourite alone left out; admins see everyone, others only themselves).
 
 ---
 
@@ -635,7 +666,7 @@ Default: the year whose recap is "ready": the current year during December, othe
     "biggest_binge":  {"date", "series_id", "series_name", "image_item_id", "episodes", "watch_s"},
     "longest_streak": {"days": 9, "from": "2026-02-01", "to": "2026-02-09"},
     "longest_play":   {"item_id", "name", "image_item_id", "duration_s", "date"},
-    "most_rewatched": {"id", "name", "type", "image_item_id", "plays"},      // a movie or episode played on ≥ 2 different days
+    "most_rewatched": {"id", "name", "type", "image_item_id", "plays"},      // a movie or episode one person played on ≥ 2 different days
     "first_play":     {"item_id", "name", "image_item_id", "at": 1790000000},
     "oldest_title":   {"id", "name", "year": 1957, "image_item_id"}
   },
@@ -730,7 +761,8 @@ left the library its removed episodes are used instead. An episode is `seen` whe
 precedence; `started` = played, but not that far. Shows with nothing seen or started are omitted.
 The same `streaks` object is also part of `GET /api/users/{id}`.
 
-`POST /api/me/seen` `{"item_ids": ["…"], "seen": true|false}` → `{"changed": 12}`: marks episodes as seen for the
+`POST /api/me/seen` `{"item_ids": ["…"], "seen": true|false}` → `{"changed": 12}`: marks episodes as seen (those the caller may
+see, or of a show already on their profile) for the
 caller only (1–5000 ids; non-episodes are ignored). Marks live in FinStats alone: nothing is written to Jellyfin,
 and `seen: false` only removes manual marks, never a recorded play.
 
@@ -968,7 +1000,7 @@ what Jellyfin lets the caller see.
    "image_item_id",                       // the season's poster when it is one season with a poster, else the show's
    "added_at": 0,                         // the newest of them
    "day": "2026-09-18",                   // the local day they were added, which is what folds them
-   "episodes": 3, "seasons": 1,
+   "episodes": 3, "seasons": 1, "season": 4 | null,   // the season, when they are all of one (2.4.0)
    "episode_number": 7 | null, "episode_name": "…" | null},   // only when it is a single episode
   {"kind": "item", "type": "Movie" | "MusicAlbum" | "Video" | "MusicVideo" | "Book" | "AudioBook", "id", "name",
    "sub": "<album artist>" | "<year>" | null, "image_item_id", "added_at": 0, "day": "2026-09-18"}
@@ -1045,6 +1077,8 @@ in track order, `"und"` for a track without a language. Filled by the library re
   A series or a season has no tracks of its own and gets
   `item.language_coverage: {"episodes": 26, "audio": [{"code": "jpn", "episodes": 26}, {"code": "eng", "episodes": 13}], "subtitles": [...]}`
   over its episodes that exist as files (absent when there are none). Each row of `seasons[].episodes[]` gains `audio_languages`.
+  Since 2.4.0 `item.original_language: "jpn" | null` is the language the title was made in (ISO 639-2/T; an episode's or
+  a season's is its show's when the show has one), from Jellyfin 12.0 and newer.
 - `GET /api/library/insights` gains `audio_languages` and `subtitle_languages`: `[{"name": "jpn", "count": 29, "size_bytes": 0}]`, video
   files that have a track in the language (a file with two languages counts in both), at most 12 and then `"Other"`.
 
@@ -1209,7 +1243,9 @@ socket that is not carrying. Nothing else about the API changes: the same rows, 
 Each transport does the half it is good at. **Nothing playing:** FinStats listens and asks for nothing at all. Jellyfin sends a session
 list when something changes and nothing in between, so a quiet server is a quiet socket and not a broken one. **Something playing:**
 FinStats reads `/Sessions` every `active_interval_s`, because a pause, a seek or a track change is only as sharp as the gap between two
-sightings, and because the push carries no `ActiveWithinSeconds`; asking is what ends a play whose client vanished. **Everything paused:**
+sightings, and because the push carries no `ActiveWithinSeconds`; asking is what ends a play whose client vanished. Jellyfin goes on moving such a
+play along for five to ten minutes, so one whose player had been silent for more than four when it ended is kept as ending where the
+player was last heard (2.4.0). **Everything paused:**
 back to listening after three readings in a row of it, since a frozen position is nothing for a server to report; a single `/Sessions` read stands as a net
 (after a minute of silence, and in any case every five minutes), and anyone starting again is pushed and answered within about a
 second. Silence means *nothing heard and nothing asked*: a push, a read of FinStats' own and a fresh subscription all start the minute
@@ -1226,6 +1262,9 @@ not is polled meanwhile, but not written off: the connection is kept and stays s
 and the first real push settles it. Neither that silence nor an app left open with nothing playing is ever evidence against the socket. The two never
 run at once: FinStats sends Jellyfin `SessionsStop` for as long as it is polling (otherwise the same list would arrive twice, and the
 pushed copy is not compressed) and subscribes again on the pass where the last play ends.
+
+A sign-in to FinStats does not touch the socket: it is put to Jellyfin as another device (the id with `-sign-in`, 2.4.1), since Jellyfin
+ends every session of a device when one of its tokens is signed out.
 
 A socket that closes, says nothing at all for 90 s (not even an answer to a keep-alive), or never answers `SessionsStart` with a first
 session list drops FinStats back to polling at `active_interval_s` / `idle_interval_s` on the next pass, and it keeps trying to reconnect.
@@ -1659,7 +1698,8 @@ right to sign in), `sign_out`, `setup_completed`, `key_created`, `key_revoked`, 
 `service_added|changed|removed` (kind and name, never the address or key), `target_added|changed|removed` (name,
 channel, whose), `backup_made` (no actor when the schedule wrote it) / `backup_restored` / `backup_deleted` /
 `backup_downloaded` / `backup_undeleted`, `task_run`, `import_started` / `import_finished` (plays imported and skipped, or the error),
-`play_deleted` / `play_undeleted` (title, person, start), `trash_purged` (no actor; how many plays and backups went,
+`play_deleted` / `play_undeleted` (title, person, start), `plays_deleted` (the copies a corrected Tautulli wire moved to
+the trash, together), `trash_purged` (no actor; how many plays and backups went,
 nothing else), `title_located`, `alert_resolved` / `alert_reopened`, `finding_dismissed` / `finding_undismissed`,
 `appearance_changed`, `welcomed`, and those of public profiles (*v1.11*). A row is kept a year, is written even when the action it records
 failed (`outcome: "failed"`), and never fails the action for not being written. The `audit` table is part of
@@ -1922,7 +1962,7 @@ of the page's own; otherwise as any request). Credentials are the session cookie
 client that is not a browser; **never a key in the address** (the calendar feed's `?key=` is that feed's alone) and never
 a calendar key (`403`). An `Origin` that is not FinStats' own is refused (`403`), exactly as for a write, so a page on
 another site cannot open it with the cookie its browser would attach; behind a reverse proxy `X-Forwarded-Host` counts
-only with `FINSTATS_TRUST_PROXY`. No credential `401`, a request that is not an upgrade `426`. One person holds at most
+only with `FINSTATS_TRUST_PROXY`. `X-Forwarded-Proto: wss` counts as `https` (2.4.0), as some proxies write the socket's own scheme. No credential `401`, a request that is not an upgrade `426`. One person holds at most
 20 connections (a tab each): the twenty-first is let in and their oldest is closed with code `4429`, as the oldest
 session gives way to a new sign-in. A page in a browser's back/forward cache keeps its socket until the browser lets
 the page go, so a seat it holds must not stand in anybody's way. A page closed with `4429` polls, as below.
@@ -1990,7 +2030,8 @@ read, never on a request; `null` before the first time.
 ```jsonc
 {
   "computed_at": 1767225600,
-  "busiest": [Moment],          // the busiest moment of each spell of playing, busiest first (at most 5): streams, then transcodes
+  "busiest": [Moment],          // the busiest moment of each spell of playing, busiest first (at most 5): streams, then transcodes; a
+                                // spell ends when nothing plays, or when nothing has started or ended for six hours (2.4.1)
   "recent": Moment | null,      // the busiest of the last `recent_days`
   "recent_days": 90,
   "free_space_reported": true,  // Jellyfin 10.11 and newer report it; without it there are no disks, growth only
@@ -2075,7 +2116,7 @@ ratings or tags itself: for somebody with a rating limit, tags or unrated rules 
 metadata changes, and only when that person's policy changed, and keeps the list.
 
 Narrowed to it: `GET /api/libraries` and `/api/libraries/{id}` (`404` for a library not opened), `/api/libraries/{id}/titles`,
-`/api/items/{id}` (`404`, as for an unknown title), `/api/people/{id}` (`404` for somebody in none of the caller's titles),
+`/api/items/{id}` (`404`, as for an unknown title), `/api/people` (only people in the caller's titles), `/api/people/{id}` (`404` for somebody in none of the caller's titles),
 `/api/search` (titles and people), `/api/library/insights`, the library counts in `/api/stats/overview`,
 `/api/library/recent`, `/api/img/item/{id}` (`404`), `/api/me/watchlist` (adding a hidden `item_id` is `404`),
 `/api/upcoming`, `/api/upcoming.ics` and `/api/calendar.ics`, and the `new_items` and `watchlist_available` notifications
@@ -2086,12 +2127,12 @@ everybody's), `/api/users/{id}/shows`, Library health and Capacity (files, for `
 
 A request with an API key is refused `403` on anything that would outlast the key: `PUT /api/permissions/defaults`,
 `PUT /api/permissions/users/{id}`, `PUT /api/settings` naming `allow_user_login`, `default_permissions`, `public_url`,
-`public_profiles` or `jellyfin_public_url`, both backup restores, `POST /api/services`, `PUT /api/services/{id}`,
+`public_profiles` or `jellyfin_public_url`, both backup restores, `POST /api/services`, `PUT` and `DELETE /api/services/{id}`,
 `POST /api/services/test`, `POST /api/notifications/targets`, `PUT /api/notifications/targets/{id}`,
 `DELETE /api/notifications/targets/{id}`, and (as before) `POST /api/keys`, `DELETE /api/keys/{id}` and the owner's side
 of a public profile. So is anything that would switch off what notices a leaked key, or the backups that would undo what
 it did: `PUT /api/settings` changing `backup_keep`, `backup_every_d`, `merge_window_s`, `home_addresses`,
-`travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass),
+`travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass; a schedule left out is changed),
 `PUT` and `DELETE /api/tasks/{id}/triggers` for those three jobs, `POST /api/security/alerts/resolve-all`,
 `POST /api/security/alerts/{id}/resolve` (2.3.3; before, only with `mute`), and `PUT /api/backups/{name}` with `deleted: true`.
 
@@ -2130,3 +2171,49 @@ and 12 words of `q`.
   keep a job reading one page until its time limit. A read kept whole (what somebody may see, played and favourite
   flags) keeps what it had instead.
 - A published page's preview fills each `{{…}}` once: a display name holding `{{url}}` is shown as written.
+
+---
+
+# v2.4.0: Play your year
+
+`GET /api/recap` gains `play`, what the full-screen story plays (the app's only: a published profile never carries it).
+`null` for an empty period.
+
+```jsonc
+"play": {
+  "shows":  [{"id","name","sub","image_item_id","plays","watch_s","episodes",       // top 20 by watch time
+              "months": [12 × plays], "best_month": 3 | null, "first_day": "2026-03-03" | null,
+              "days": 4, "weeks_in_a_row": 3}],
+  "movies": [{"id","name","sub","image_item_id","plays","watch_s","first_at","runtime_s"}],      // top 10
+  "people": [{"id","name","has_image","plays","watch_s","titles","months": [12 × minutes],    // top 20 actors
+              // the top five also carry:
+              "first_day","days","weeks_in_a_row","top_title": {"id","name","image_item_id"} | null,
+              "place": {"position": 2, "of": 5} | null}],
+  "people_count": 140,
+  "genres": [{"name","plays","watch_s","top_title": {"id","name","image_item_id"} | null}],  // top 5
+  "genres_count": 16,
+  "wall": ["<title id>", …],                                    // up to 48 posters, most watched first
+  "era": {"year": 1990, "decade": 1990, "part": "early" | "mid" | "late",
+          "from": {"year","decade","part"} | null, "to": { … } | null,              // the first and second half
+          "oldest": {"id","name","year","image_item_id"} | null} | null,
+  "new_shows": [{"id","name","image_item_id","first_at","watch_s"}],             // met for the first time, up to 8
+  "past": [{"year": 2024, "watch_s": 0, "show": {…} | null, "movie": {…} | null}] // oldest first, up to 8; [] for last12
+}
+```
+
+- An era is made of the titles' production years, weighted by time watched; the page says it in its own language.
+- `place` is where the caller stands among everyone here who watched that actor in the period: a position, never a name,
+  `null` alone with them, and `null` without `see_everyone` (as `rank` is). The whole server's year places nobody.
+
+## Fetch missing portraits
+
+`people_images` in `/api/tasks`: `POST /api/tasks/people_images/run` → `202`. Only a Jellyfin administrator (`403` for a
+manager, whose `/api/tasks` says `"runnable": false` for it); never scheduled, so `"schedulable": false`. For each person
+in the library without a portrait, Jellyfin is asked for `GET /Items/{id}/RemoteImages?Type=Primary` and the first web
+address there is downloaded (`POST /Items/{id}/RemoteImages/Download?Type=Primary&ImageUrl=…`). For a person with none
+offered, Jellyfin's Identify search is asked (`POST /Items/RemoteSearch/Person` with their name, which changes nothing)
+and the picture of a result carrying one of the person's own provider ids (read with `GET /Items?Ids=…&Fields=ProviderIds`)
+is downloaded the same way; a namesake's never is. The task's message counts the downloaded people, those with no
+picture anywhere, and the unanswered; it fails after five unanswered in a row before any was
+answered. `sync_changes` starts afterwards and brings the new portraits in. Audited as `task_run`. These are the only
+requests FinStats makes that change anything on Jellyfin, besides creating its API key during setup.

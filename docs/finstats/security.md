@@ -1,13 +1,14 @@
 # Security model
 
 **Signing in.** FinStats has no accounts of its own. A sign-in is checked against your Jellyfin
-server every time, and the Jellyfin session that check creates is ended immediately. Passwords are
-never stored or logged. FinStats then issues its own session: a random 256-bit token, stored only
+server every time, as a device of its own in Jellyfin (since 2.4.1), and the Jellyfin session that check creates is ended
+immediately. Passwords are never stored or logged. FinStats then issues its own session: a random 256-bit token, stored only
 as a hash, sent as an `HttpOnly; SameSite=Lax` cookie. When the page signing in is on https the cookie is also `Secure`
 and is named `__Host-finstats_session`: such a cookie belongs to that one hostname, and a site on a neighbouring name
 cannot set one in its place. A session begun on https is never accepted under the plain name, and signing out ends every
 session the browser sent. For a request asked for at the public address in Settings when that is https, or one any proxy says is
-`X-Forwarded-Proto: https` (believed from every proxy here, since it can only make the rule stricter), the plain name is
+`X-Forwarded-Proto: https` (or `wss`, as Traefik says of the live connection; believed from every proxy here, since it can
+only make the rule stricter), the plain name is
 not accepted and a new session is an https one, however the sign-in arrived. Set the public address and let the proxy pass
 the `Host` on (nginx: `proxy_set_header Host $host;`), since many proxies send no `X-Forwarded-Proto` unless told to. Reached over plain http at another address, inside the house, FinStats works as it
 always did. On plain http a browser sends the cookie to every port of the same host, so another web
@@ -28,7 +29,9 @@ and keys work only from there as well. Home is a private network or the househol
 address typed in as home counts for plays, not for letting such a person in, and behind a proxy that
 `FINSTATS_TRUST_PROXY` does not name they cannot be judged at all and are kept out. Attempts are rate
 limited to 10 per 5 minutes per address (an IPv6 /64 counts as one address) and 50 per IPv6 /48, and after 60 failures
-in a minute on the whole server nothing more is put to Jellyfin until the minute is out. Only attempts put to Jellyfin
+in a minute on the whole server nothing more is put to Jellyfin until the minute is out. Every refusal then, as for a
+wrong password at any other time, is said in the same words and no sooner than Jellyfin would have said it, so nobody
+can find out which names exist. Only attempts put to Jellyfin
 count there, those still waiting on its answer included; a name FinStats turns down itself costs Jellyfin nothing and
 does not count. A sign-in that works does not
 forgive the guesses before it. Behind a reverse proxy, the address is the one the proxy saw, and only from the proxies
@@ -43,7 +46,7 @@ lose the right to sign in and every key you hold stops with it. Keys are shown o
 hashed; they can be given an expiry, are revoked with one click (an administrator can revoke
 anyone's), and a request made with a key can neither make nor revoke keys, so a leaked key has no
 successors. Nor can a key do anything that would outlast it: grant permissions, change who may sign in or what is
-public, publish a profile, restore a backup or put one in the trash, add, change or test a Sonarr, Radarr or Seerr
+public, publish a profile, restore a backup or put one in the trash, add, change, test or remove a Sonarr, Radarr or Seerr
 connection, or make, change or remove a notification destination. Nor can it switch off what would give it away: resolve a
 security alert, change the home addresses or the travel rules, or how often the users, the activity log and the backups are
 read and written. Those need a signed-in browser. A key travels in the `Authorization` header, with one
@@ -106,7 +109,10 @@ people somebody watched with; in the app a card does not even carry its owner's 
 
 **Talking to Jellyfin.** During setup FinStats creates its own API key, named `finstats`, which
 you can revoke at any time under Dashboard → API Keys. It only reads: it never modifies your
-server and never starts a library scan. Besides the library, the users, the sessions and the activity log, it asks one
+server and never starts a library scan, with one exception an administrator starts by hand. **Fetch missing portraits**
+(Settings → Tasks, since 2.4.0) asks Jellyfin, for each person in the library without a picture, for the first picture its
+providers offer, or, when they offer none, the picture of a result of Jellyfin's own Identify search that carries the
+person's own provider id, and has Jellyfin download it. A download is the only change it makes. A manager cannot start it, nothing schedules it, and it touches no other part of the server. Besides the library, the users, the sessions and the activity log, it asks one
 thing about particular people: for somebody whose Jellyfin account limits what they see by parental rating, tags or
 unrated items, it reads `/Items?UserId=…` to learn which titles Jellyfin lists for them (ids only), after a library read
 and only when those limits have changed. The key is stored in `data/finstats.db`, so protect the
@@ -124,8 +130,10 @@ and a `Permissions-Policy`. API answers carry `Cross-Origin-Resource-Policy: sam
 unless they say otherwise. After signing in, FinStats follows a link only to its own pages. A part of a page's address
 (the id in `/items/…`) never reaches another API path than that page's own: one that decodes to a `/`, `.` or `..`, or
 to the start of a query or fragment, is refused.
-Requests that change anything are refused when their `Origin` does not match; where FinStats knows the scheme it is
-reached by (its public address, or a trusted proxy's `X-Forwarded-Proto`), the scheme must match too. A connection must
+Requests that change anything, and the live connection, are refused when their `Origin` does not match. Where FinStats
+knows it is reached by https (its public address, or a trusted proxy's `X-Forwarded-Proto`, `https` or `wss`), a page on
+plain http is refused as well. An https page is welcome where the proxy says http: its certificate is one proxy earlier
+(since 2.4.0). A connection must
 send its request's head within 15 seconds, and after 15 seconds its body must keep up at least 1 KB a second; an
 answer the client does not read for 30 seconds is given up. At most 512 connections are served at once, at most 64
 from one public address and 128 from one IPv6 /48; when all are taken, the address holding the most gives up its oldest idle

@@ -123,6 +123,16 @@ layout. Both themes, and nothing on it moves.
 
     ![An episode, on a phone](../assets/screenshots/pages/mobile/title-episode.png){ loading=lazy width="390" }
 
+## People
+
+=== "Desktop"
+
+    ![People, on a desktop](../assets/screenshots/pages/desktop/people.png){ loading=lazy }
+
+=== "Phone"
+
+    ![People, on a phone](../assets/screenshots/pages/mobile/people.png){ loading=lazy width="390" }
+
 ## A person in the cast
 
 === "Desktop"
@@ -193,6 +203,16 @@ layout. Both themes, and nothing on it moves.
 
     ![Recap, on a phone](../assets/screenshots/pages/mobile/recap.png){ loading=lazy width="390" }
 
+## Play your year
+
+=== "Desktop"
+
+    ![The last slide of the year as a story, the card to save, on a desktop](../assets/screenshots/pages/desktop/play-your-year.png){ loading=lazy }
+
+=== "Phone"
+
+    ![The last slide of the year as a story, the card to save, on a phone](../assets/screenshots/pages/mobile/play-your-year.png){ loading=lazy width="390" }
+
 ## Pipeline: requests
 
 === "Desktop"
@@ -255,6 +275,9 @@ layout. Both themes, and nothing on it moves.
 
 ## Patch notes
 
+Beside the notes is the list of every version. Where it does not fit, on a phone or in a narrow window, a bar stays at
+the top instead: the version you are reading, an arrow to the newer and one to the older, and all of them when you tap it.
+
 === "Desktop"
 
     ![Patch notes, on a desktop](../assets/screenshots/pages/desktop/patch-notes.png){ loading=lazy }
@@ -296,6 +319,11 @@ layout. Both themes, and nothing on it moves.
 ## Menus
 
 Each browser picks its own menu under Settings → Appearance: one of eight on a desktop, one of five on a phone.
+
+On a phone, the menus that rise from the bottom (the tab bar's, Peek and the address bar's) have a handle to drag. Pull it
+down a little and let go, and the menu stays. Flick it down, or drag it past half its height, and it closes; so does a tap
+on the handle. Peek has two heights: drag it up to open it whole, then down once for the short one and once more to
+close it; a tap on its handle goes between the two.
 
 ### Sidebar (the default)
 

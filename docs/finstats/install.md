@@ -33,16 +33,14 @@ says which FinStats you get, and when it changes:
 | Tag | What you get |
 |---|---|
 | `:latest` | The newest release. |
-| `:2.3.3` | That release and no other: you choose when to upgrade. |
-| `:2.3` | The newest 2.3 release: fixes, and nothing else new. |
+| `:2.4.1` | That release and no other: you choose when to upgrade. |
+| `:2.4` | The newest 2.4 release: fixes, and nothing else new. |
 | `:2` | The newest 2.x release. |
+| `:dev` | The next version while it is being made, for trying it out. What it brings so far is on GitHub as a pre-release named after it, such as `2.5.0-dev`. |
 | `:edge` | What is on the project's `main` branch: the latest release and anything merged after it. |
-| `:dev` | The next version while it is being made, for trying it out. |
 
-`:dev` and `:edge` may be rough. What `:dev` brings so far is on the
-[releases page](https://github.com/finstats/finstats/releases), as a pre-release. Try it on a copy of your `data` folder:
-once it has updated a database, an older FinStats, the latest release included, does not open it, and
-[going back](updating.md#going-back-to-an-older-version) takes the copy made before the update.
+`:dev` and `:edge` may be rough. Moving from either back to a release older than it is a step back, and a database does
+not go back by itself: read [going back](updating.md#going-back-to-an-older-version) first.
 
 !!! warning "Do not rely on `:dev`"
     The `dev` branch may be rebased while a version is being made, so `:dev` can change, or lose something it had, from
