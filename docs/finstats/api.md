@@ -966,7 +966,7 @@ gives them, for at most 10,000 people. The finished
 **The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 1, "app_version", "created_at", "server_name", "counts": {table: rows}}`.
 Every other line: `{"t": "<table>", "r": {column: value}}` for `settings` (the one settings row), `playbacks`, `playback_events`,
 `manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`,
-`located`, `health_dismissed`, `appearance`, `welcomed`. Rows are matched by column name in both
+`located`, `health_dismissed`, `appearance`, `welcomed`, `key_templates`. Rows are matched by column name in both
 directions, so backups move between versions. Never in it: the Jellyfin address and API key, sessions, API keys,
 connections, notification destinations, public profiles, the library.
 Restoring merges: a play already present (same `source_id`, or same user, item and start) is skipped with its timeline;
@@ -1699,12 +1699,14 @@ where its maker sees everyone; a `calendar` one has `calendar:read`. They can be
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/api/keys` | – | `{keys: [Key], max: 20}`: the caller's own; everybody's for a Jellyfin administrator (through a key, only one for everyone). Never the key itself. |
-| GET | `/api/keys/permissions` | – | The selector: `{areas: [{key, label}], groups: [{key, label, area, levels: [{level, permission, what, grantable, everyone}]}], templates: [{key, label, what, permissions, people}], may_everyone}`, in the reader's language. `grantable`: the caller may give a key it. `everyone`: only to a key for everyone. A template holds what the caller may give of it. |
+| GET | `/api/keys/permissions` | – | The selector: `{areas: [{key, label}], groups: [{key, label, area, levels: [{level, permission, what, grantable, everyone}]}], templates: [{key, label, what, permissions, people}], may_everyone, saved: [Template], saved_max: 20}`, in the reader's language. `grantable`: the caller may give a key it. `everyone`: only to a key for everyone. A template holds what the caller may give of it. `saved`: the caller's own templates, by name, each `{id, name, permissions, people, created_at}`, with every permission it was saved with that this version knows. |
 | GET | `/api/keys/verify` | – | What the key sent with the request is: `{id, name, permissions, people, starts_at, expires_at, user: {id, name}}`, `permissions` and `people` as they **work now**. `400` without a key. |
 | POST | `/api/keys` | `{name, permissions, people, ip_allow?, ip_deny?, starts_at?, expires_at?}` | `201 Key` and `key: "fs_…"`, the only time it is answered. |
 | PUT | `/api/keys/{id}` | the same, whole: what is left out is none | `Key`. Its maker alone (`403` for an administrator, `404` for anybody else). At once, for the next request and for an open live connection. |
 | POST | `/api/keys/{id}/roll` | – | `Key` and a new `key`; the old one stops at once. Its maker alone. |
 | DELETE | `/api/keys/{id}` | – | `{ok: true}`; the key is gone (the audit log keeps the record). Own keys, or anyone's for an administrator; `404` otherwise. |
+| POST | `/api/keys/templates` | `{name, permissions, people}` | `201 Template`: a template of the caller's own, to start keys from. One of the same name is replaced. It opens nothing itself, so it may hold what its maker may not give: a key made from it is checked when it is made. `400 {"error", "field"}` for `name` (1 to 60 characters), `permissions` (none, or one that does not exist) or `people`; `400` without a field at 20 templates. |
+| DELETE | `/api/keys/templates/{id}` | – | `{ok: true}`. One's own; `404` otherwise. Keys made from it stay as they are. |
 
 `POST` and `PUT` refuse with `400 {"error", "field"}`, where `field` is the one the refusal is about: `name` (1 to 60
 characters), `permissions` (none, one that does not exist, one the caller does not hold, or one that needs `everyone` on a
@@ -1815,6 +1817,8 @@ does would outlast it. A key that holds `edit` of a group has `read` too.
 | `PUT /api/keys/{id}` | **a signed-in browser** |
 | `POST /api/keys/{id}/roll` | **a signed-in browser** |
 | `DELETE /api/keys/{id}` | **a signed-in browser** |
+| `POST /api/keys/templates` | **a signed-in browser** |
+| `DELETE /api/keys/templates/{id}` | **a signed-in browser** |
 | `GET /api/server` | `server:read` |
 | `GET /api/server/capacity` | `server:read` |
 | `GET /api/jellyfin/jobs` | `server:read` |

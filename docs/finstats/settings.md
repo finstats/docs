@@ -40,7 +40,7 @@ where, and how it is doing (*Active*, *Expired*, *Not started*, or opening less 
 
 ### Making a key
 
-1. **Use the template** nearest to what you want, or start from nothing. A template only fills in the form.
+1. **Use the template** nearest to what you want, one of your own, or start from nothing. A template only fills in the form.
 2. **Fill in** the form:
       - **What it opens**: a row for each permission: its *Area*, the *Permission* and the *Access*, *Read* or *Edit*. Choose
         the area first to see only what is in it, or the permission straight away. Edit holds Read. What you do not add
@@ -55,6 +55,16 @@ where, and how it is doing (*Active*, *Expired*, *Not started*, or opening less 
 
 The key is then shown **once**, with a command that tries it (`/api/keys/verify` answers with what the key may do), and the
 lines an AI assistant needs. A calendar key gets the address to subscribe to instead.
+
+### Templates of your own, export and import
+
+- **Save as template…**, in a key's menu and on the last step before a key is made, keeps its permissions and whose data
+  under a name. It then stands under *Your templates* when you make a key. A template opens nothing by itself; saving one
+  with a name you already use replaces it. You can keep twenty, and they travel in a backup.
+- **Export permissions…** gives what a key may do as a few lines of JSON to copy or download: the permissions, whose data
+  and the addresses. Never the key itself, so it is safe to keep or to hand to somebody else.
+- **Import permissions**, beside *Start from nothing*, takes such an export, pasted or as a file, and fills in the form
+  with it. Nothing is made until you have looked it over, and what you may not give a key is left out and named.
 
 ### Which permissions to choose
 
