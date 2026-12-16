@@ -278,6 +278,10 @@ layout. Both themes, and nothing on it moves.
 Beside the notes is the list of every version. Where it does not fit, on a phone or in a narrow window, a bar stays at
 the top instead: the version you are reading, an arrow to the newer and one to the older, and all of them when you tap it.
 
+The page opens on the newest releases and fetches older ones as you scroll to them or pick one, instead of loading every
+release at once. Its address names the version you are reading (`/changelog#v2.3.0`): a link to it opens there, and so
+do a reload and Back.
+
 === "Desktop"
 
     ![Patch notes, on a desktop](../assets/screenshots/pages/desktop/patch-notes.png){ loading=lazy }

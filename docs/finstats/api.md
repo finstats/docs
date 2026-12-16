@@ -694,16 +694,35 @@ Default: the year whose recap is "ready": the current year during December, othe
 `GET /api/changelog` (any signed-in user): `CHANGELOG.md`, compiled into the binary and parsed, or (2.3.0) its
 translation into the language `Accept-Language` asks for (`changelog/<tag>.md`, the same releases and groups; `kind` stays English).
 
+Since 2.5.0 an answer tells a few releases in full, not all of them, and lists every one in a line. Before, it told every
+release every time, which had grown to 150 KB.
+
+| Query | |
+|---|---|
+| `from` | The release the answer begins at, as `versions` writes it (`2.3.0`). Left out: the newest. A version there is no release of gives `"releases": []`. |
+| `limit` | How many releases it tells in full, from that one going back in time: 1 to 50, **2** when left out. |
+
+So `GET /api/changelog` is the two newest releases, `?limit=1` the newest alone, `?from=2.3.0&limit=1` the notes of 2.3.0,
+and the whole of it is read 50 at a time, each request beginning at the version after the last one told (the next line
+of `versions`).
+
 ```jsonc
 {
-  "current": "0.4.0",                       // the running version
-  "releases": [                             // newest first
+  "current": "2.5.0",                       // the running version
+  "versions": [                             // 2.5.0: every release there is, newest first, in every answer
+    {"version": "2.5.0", "date": "2026-12-14" | null, "started": "2026-12-05" | null, "summary": "A title." | null,
+     "notes": 38}                           // how many notes it has, over all its groups
+  ],
+  "releases": [                             // newest first: those asked for, in full
     {"version": "0.4.0", "date": "2026-09-19" | null, "summary": "One paragraph." | null,
      "started": "2026-09-17" | null,        // the first day, for a release made over several; `date` is the day it was released
      "groups": [ {"kind": "Added" | "Changed" | "Security" | "Performance" | "Stability" | "Fixed" | "Removed", "items": ["One change. May contain **bold** and `code`."]} ]}
   ]
 }
 ```
+
+The Patch notes page draws its list of versions from `versions` and asks for the notes about forty at a time (it counts
+`notes` to say how many releases that is), as the reader nears them or picks a version.
 
 ---
 
