@@ -12,7 +12,12 @@ permission is in *What each endpoint takes*. A request carrying both is judged o
 
 - **Timestamps** are unix seconds (UTC). **Durations** are seconds.
 - **Dates** in time series are `YYYY-MM-DD` in the server's local timezone (`TZ` env).
-- **IDs** are Jellyfin IDs: 32 lowercase hex chars, no dashes.
+- **IDs** of people, titles, libraries and cast are Jellyfin's, 32 lowercase hex chars with no dashes, behind a number
+  and a colon (2.5.0): `1:c41d77aa0f6e4a5b9d2c8e31f7a40b62`. Every answer gives them so. An id without the `1:` is
+  accepted wherever one is asked for, in a path, a query (`user_id`, `library_id`, a comma list of them) and a body, and
+  means the same thing, so a link or a script from before 2.5.0 keeps working. Treat an id as a word to hand back, not
+  as something to take apart. Ids of other things are as they were: a play's number, a device's id, a picture's tag, a
+  key's or a task's id.
 - **Errors**: non-2xx status with `{"error": "human readable message"}`.
   The message is in the language `Accept-Language` asks for (see *Language* below).
   `401` = not logged in (also an API key that is revoked, malformed, run out or not begun), `403` = not allowed (also a
@@ -67,7 +72,9 @@ permission is in *What each endpoint takes*. A request carrying both is judged o
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/status` | – | `{configured, version, server_name?}` plus how the collector is listening (public) |
+| GET | `/api/status` | – | `{configured, version, server_name?}` plus how the collector is listening (public). While the database is updated: `{updating: true, failed, version}`, see *While the database is updated* |
+| GET | `/api/update` | – | How far an update of the database is (public; only while one runs, else `404`) |
+| POST | `/api/update/retry` | – | `202 {ok: true}`: try an update that stopped once more (public); `409` while it runs |
 | POST | `/api/setup/test` | `{url, code}` | `{server_name, version, id, url}` (public, only while unconfigured) |
 | POST | `/api/setup` | `{url, username, password, code}` | `{user}`; must be a Jellyfin admin. Creates a Jellyfin API key named `finstats`, stores config, logs in, kicks off first sync. Only while unconfigured. |
 | POST | `/api/auth/login` | `{username, password}` | `{user}`; `401` bad credentials, `403` no access to FinStats, or Jellyfin keeps this person to the home network and the request is not from it, `429` too many attempts |
@@ -982,7 +989,10 @@ tomorrow are left out, and a play keeps at most 2,000 events. Grants are held on
 gives them, for at most 10,000 people. The finished
 `restore` task carries `result: {"plays_imported","plays_skipped","events","other_rows","settings_restored","from_version"}`.
 
-**The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 1, "app_version", "created_at", "server_name", "counts": {table: rows}}`.
+**The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 2, "app_version", "created_at", "server_name", "servers": [{id, name, jellyfin_id}], "counts": {table: rows}}`
+(`2` since 2.5.0, whose ids begin with `1:`; a file that says `1` is from before it and restores as ever, its ids given
+the `1:` on the way in. A FinStats older than 2.5.0 refuses a file that says `2`, and a file that says `2` with an id that
+is not `1:…` is refused as no backup of FinStats'. `servers` never holds an address or a key).
 Every other line: `{"t": "<table>", "r": {column: value}}` for `settings` (the one settings row), `playbacks`, `playback_events`,
 `manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`,
 `located`, `health_dismissed`, `appearance`, `welcomed`, `key_templates`. Rows are matched by column name in both
@@ -2516,3 +2526,46 @@ Limits: 10 codes in five minutes for an address (an IPv6 /64) and 50 for an IPv6
 about an id that is not there counts as one, and a sign-in that works is not counted. At most 5 codes wait at once for an
 address, 15 for a /48 and 60 in all. Past any of them: `429`. Jellyfin is asked about a code at most once a second; asked more
 often, FinStats answers `waiting` by itself.
+
+## While the database is updated (2.5.0)
+
+An update that changes the structure of the database (2.5.0 does, once) can take from a second to minutes. FinStats
+listens from the first moment and answers with a screen that says how far it is, instead of nothing answering until it
+is done. While that runs, and only then:
+
+| Request | Answer |
+|---|---|
+| any page | The update's page (`200`, HTML). It asks `/api/update` and opens the address it was asked for when FinStats is up. |
+| `GET /api/status` | `200 {"updating": true, "failed": false, "version": "2.5.0"}`, so a health check finds a server that is up; `503` with `"failed": true` once the update has stopped and waits for somebody. |
+| `GET /api/update` | Below. |
+| `POST /api/update/retry` | `202 {"ok": true}` when the update had stopped: it is tried again, as a restart would. `409` while it runs. Refused from another site, as every write is. |
+| anything else under `/api`, and `/mcp` | `503 {"error": "…", "updating": true}` with `Retry-After`. |
+
+When the update is done all of this is gone: `/api/update` is `404` and `/api/status` is its usual self, which is how a
+script tells that FinStats is up.
+
+`GET /api/update`:
+
+```jsonc
+{"state": "running",              // running | done | failed
+ "from": "2.4.1", "to": "2.5.0",
+ "share": 0.42,                   // of the whole, 0 to 1, never going back
+ "steps": [                       // always these seven, in this order
+   {"key": "copy",                // copy | server | plays | library | accounts | indexes | check
+    "state": "done",              // waiting | running | done | failed
+    "fraction": 1.0,              // of this step
+    "seconds": 0.2,
+    "done": 1, "of": 1},          // only to a signed-in browser; "rate" (plays a second) too, on plays while it runs
+   …],
+ "weights": [0.10, 0.03, …],      // each step's part of the whole, in the same order
+ "started_at": 1797273600, "finished_at": null, "elapsed_s": 12.4,
+ "plays": 4291,                   // signed in, once it is done
+ "failed": {"kind": "disk",       // disk | other; only when it stopped
+            "needs_bytes": 0, "free_bytes": 0,   // signed in
+            "said": "…"}}         // an administrator's browser: what the error said
+```
+
+Who is asking is read from the session cookie against the database as it was before the update, since nobody can sign in
+while it runs. A stranger is told how far it is and never how much there is: no counts, no sizes, no error text. An API
+key is a stranger here.
+

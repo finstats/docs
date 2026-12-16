@@ -17,7 +17,37 @@ notes are on the [releases page](https://github.com/finstats/finstats/releases) 
 Before a newer version changes anything in your database, it copies the whole of it to `data/pre-update-backups/`, as
 `finstats-<the version before>-<date>-<time>.db` (the newest three are kept). It needs about as much free space as the
 database itself; without it, an update that has to change the database does not start, and nothing is touched. An update
-that fails and is restarted over and over keeps the copy from before it.
+that fails and is restarted over and over keeps the copy from before it. On a disk that can share data between two files
+(Btrfs, XFS) the copy takes no time and no room.
+
+### While the database is updated
+
+Most updates change nothing in the database, or so little that you never notice. One that changes its structure can
+take longer, and from 2.5.0 FinStats shows it: whichever page you open says that the database is being updated, step by
+step, how far it is and about how long is left, and opens the page you asked for by itself when it is done. Nobody is
+signed out, and nothing needs pressing.
+
+**2.5.0 is such an update.** Its first start moves every play, title and account to a new, future-proof structure,
+once. How long depends on how much history there is and on the disk:
+
+| History | On a fast disk (NVMe) |
+|---|---|
+| a few thousand plays, a library of 30,000 titles | about three seconds |
+| 400,000 plays | five to eight seconds |
+| 4 million plays (a 5 GB database) | about a minute |
+
+These were measured on an NVMe disk; a hard disk takes longer. Let it finish: the screen keeps counting, and the
+container stays healthy to Docker while it runs.
+
+- **It is all or nothing.** The update happens in one piece. Stopped half way (a restart, a power cut), the database is
+  exactly as the old version left it, and the next start does it again from the beginning.
+- **It needs room.** Besides the copy above, free space of about the size of the database and a tenth more (at least
+  256 MB) while it runs; it is given back when it is done. FinStats checks before it touches anything and, when there
+  is less, says how much it wants and how much there is. Make room and press **Try again**, or restart.
+- **When it stops**, the screen stays up and says so, with what went wrong to an administrator who was signed in, and
+  the same in the log (`docker logs finstats`). Nothing has been changed; the old version still starts on the database
+  (see below), and the copy from before the update is in `data/pre-update-backups/`.
+- A backup made by 2.5.0 or newer cannot be restored by an older FinStats. An older backup restores into 2.5.0 as ever.
 
 ## Going back to an older version
 
