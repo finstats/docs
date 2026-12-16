@@ -33,24 +33,25 @@ Everything works out of the box. If you want to tune it, **Settings** in the app
 ## API keys and MCP
 
 **Settings → API and MCP** is where a script, a dashboard, a calendar or an AI assistant gets its way into FinStats. Every
-signed-in person has it, for keys of their own. A key is drawn with the teeth its permissions cut: a short one reads, a long
-one edits.
+signed-in person has it, for keys of their own. The keys are a table: the name, the permissions, whose data it reads and from
+where, and how it is doing (*Active*, *Expired*, *Not started*, or opening less than it says).
 
 ![The list of API keys, each with what it opens, whose data and when it runs out](../assets/screenshots/api-keys.png)
 
 ### Making a key
 
-1. **Start** from the template nearest to what you want, or from nothing. A template only fills in the form.
+1. **Use the template** nearest to what you want, or start from nothing. A template only fills in the form.
 2. **Fill in** the form:
-      - **What it opens**: a row for each thing, with *Read* or *Edit*. Edit holds Read. What you do not add stays shut, and
-        what you may not do yourself is not offered.
+      - **What it opens**: a row for each permission: its *Area*, the *Permission* and the *Access*, *Read* or *Edit*. Choose
+        the area first to see only what is in it, or the permission straight away. Edit holds Read. What you do not add
+        stays shut, and what you may not do yourself is not offered.
       - **Whose data**: only your own, or everybody's. Everybody's takes permission to *see everyone's activity*. Some things,
         such as backups and the audit log, are about the whole server and can only be given to a key for everybody's data; the
         form says so and switches with one press.
-      - **Where it may be used from**: addresses (`192.168.1.40`) or ranges (`192.168.1.0/24`) it *is in* or *is not in*. One
-        it is not in wins. Nothing here means from anywhere.
+      - **Where it may be used from**: a row for each address (`192.168.1.40`) or range (`192.168.1.0/24`), with the operator
+        *Is in* or *Is not in*. One it is not in wins. Nothing here means from anywhere.
       - **When it works**: for 30 days, 90 days, a year, until you revoke it, or from one day up to and including another.
-3. **Look over** what it comes to, in plain words. Nothing is made until you press *Make the key*.
+3. **Look over** what it comes to: a table of each permission with what it opens, whose data, from where and when. Nothing is made until you press *Make the key*.
 
 The key is then shown **once**, with a command that tries it (`/api/keys/verify` answers with what the key may do), and the
 lines an AI assistant needs. A calendar key gets the address to subscribe to instead.
