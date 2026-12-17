@@ -15,9 +15,12 @@ request and publishes it on every push to `main`.
 pip install -r requirements.txt
 mkdocs serve                  # http://127.0.0.1:8000, reloads as you save
 mkdocs build --strict         # what CI runs: a broken link, a missing anchor or a page left out of the nav fails it
+node tools/components.mjs     # writes the pages of FinUI's components and FinMotion's pieces, from ../finui and ../finmotion
 ```
 
 - A new page goes into `nav` in `mkdocs.yml`.
+- A component's page is written from its source: its words, its props and its example are changed in FinUI or FinMotion, and
+  more examples are files in `snippets/`. A page that begins with "Written by tools/components.mjs" is not edited by hand.
 - Pictures go under `docs/assets/`. Screenshots show invented data only (people, titles, addresses), never a real
   server's.
 - A page that describes behaviour changes in the same sitting as that behaviour: link the pull request here to the one
@@ -28,8 +31,9 @@ mkdocs build --strict         # what CI runs: a broken link, a missing anchor or
 ```
 docs/index.md       the front page
 docs/finstats/      finstats: getting started, settings, imports, security, the HTTP API, contributing
-docs/finui/         FinUI
-docs/finmotion/     FinMotion
+docs/finui/         FinUI; components/ is written by tools/components.mjs
+docs/finmotion/     FinMotion; react/, parts.md, classes.md and functions.md are, too
+snippets/           the code the pages show, type-checked against FinUI and FinMotion
 docs/assets/        screenshots, the logo, the bundled fonts and the site's CSS
 ```
 
