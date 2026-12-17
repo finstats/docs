@@ -662,6 +662,7 @@ Default: the year whose recap is "ready": the current year during December, othe
 {
   "years": [2026, 2025],                 // years that have plays in this scope, newest first
   "year": 2026 | "last12", "from": 1790000000, "to": 1790000000,   // [from, to)
+  "in_progress": true,                 // (2.5.0) this calendar year, which is not over yet; never for last12
   "scope": {"user_id": "…", "user_name": "…", "server_name": "…"},          // always the signed-in user
   "empty": false,                        // true → nothing was played in this period; all lists empty
 
