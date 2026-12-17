@@ -30,6 +30,10 @@ people who speak them are welcome.
   back to is where the dialogue is mumbled, and subtitles going on three minutes in is a finding about that file.
 - **Which files are broken?** A title started three times that never got past thirty seconds is a bad remux or a
   missing codec, and FinStats says which apps tried, before a family member has to tell you it doesn't work.
+- **What about that week?** Beside 7d, 30d, 90d, 1y and All, **Custom** (since 2.5.0) opens a calendar with a slider over your
+  whole history. Type the first and the last day, press them or drag to them, then *Apply*. Those days are compared with as
+  many right before them, the ranges you used last are kept there, and the page's address holds them, so a link shows
+  somebody else the same days.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **Is it dubbed?** Every title shows the languages of its audio and subtitle tracks. A show says how far a dub goes
   ("English: 13 of 26 episodes"), and each episode lists its own, so you know before you start.
