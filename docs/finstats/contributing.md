@@ -37,12 +37,13 @@ Knowing this saves you from building something that cannot be merged.
   destination, so a new one cannot be added quietly: it shows up there. The [privacy page](privacy.md), the
   README and the [security model](security.md) state these things as promises; a change that would make one of
   those sentences untrue has to change the sentence too, and will be looked at very hard.
-- **No front-end build step.** The web UI is plain ES modules with no dependencies. Please do not add a
-  framework, a bundler or a CDN.
+- **A small web UI.** It is TypeScript and JSX, written as React and run on Preact, on FinStats' own
+  [FinUI](../finui/index.md) and [FinMotion](../finmotion/index.md), and built in one step by esbuild. Nothing else runs in
+  the page, and nothing comes from a CDN. Please do not add a UI library, a state library or a second build tool.
 - **Few dependencies.** Every crate is something to audit and keep alive. Adding one needs a reason, and a
   GPL-3.0-compatible licence. It also needs its licence recorded: run `python3 tools/make-third-party.py`
-  (after `cargo fetch`) and commit the updated `THIRD-PARTY.json` with the change. `cargo test` fails while
-  that file does not cover every package in `Cargo.lock`, and the app shows the result under
+  (after `cargo fetch`, and `npm ci` in `ui/`) and commit the updated `THIRD-PARTY.json` with the change. `cargo test` fails while
+  that file does not cover every package in `Cargo.lock` and every one the web UI ships, and the app shows the result under
   **Settings → System → Licences**.
 - **Personal where it matters.** The recap is one person's year; the server's year (for administrators) ranks
   and names nobody, and no card ever names anybody else. Permissions are enforced on the server, never only in the UI.
@@ -88,14 +89,17 @@ git clone https://github.com/<you>/finstats.git && cd finstats
 git config core.hooksPath .githooks        # refuses databases, backups and secrets; do this once per clone
 git switch -c fix/what-you-are-fixing
 
+(cd ui && npm ci && npm run build)         # the web UI, before any cargo command
 FINSTATS_DATA_DIR=./data FINSTATS_BIND=127.0.0.1:8088 cargo run
 ```
 
 Open <http://127.0.0.1:8088> and point it at a Jellyfin server. You need a current stable Rust (edition 2024,
-and the crates in `Cargo.lock` want 1.95 or newer); SQLite is bundled; Node.js is only used for a syntax check. There is nothing to
-`npm install`.
+and the crates in `Cargo.lock` want 1.95 or newer) and Node.js 22 or newer, which builds the web UI; SQLite is bundled. The
+built UI (`web/assets/js/`) is made, not committed. FinUI and FinMotion come through Cargo, at the commits `Cargo.toml`
+names.
 
-With `cargo run`, changes to the web UI (`web/`) need only a browser refresh: debug builds read it from disk.
+While you work on the web UI (`ui/src/`), leave `npm run dev` running in `ui/`: it builds again at every change, and with
+`cargo run` a browser refresh shows it, since debug builds read `web/` from disk. `npm run check` there checks the types.
 Rust changes need a restart. Release builds and the Docker image compile the UI and `CHANGELOG.md` in, so
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
@@ -396,9 +400,8 @@ Short, because each one exists for a reason that has already cost somebody an ev
 
 1. **Do not run `cargo fmt`.** The code is deliberately not rustfmt-formatted; it would rewrite every file
    and bury your change. Match the style around you.
-2. **Tests pass, and you add one when you fix a bug.** `cargo test`, and
-   `for f in $(find web/assets/js -name "*.js"); do node --check "$f"; done`. `cargo clippy
-   --all-targets` has about 20 style warnings; add no new ones. Every commit that touches Rust builds and
+2. **Tests pass, and you add one when you fix a bug.** `cargo test`, and `npm run check` in `ui/` for the types.
+   `cargo clippy --all-targets` has about 20 style warnings; add no new ones. Every commit that touches Rust builds and
    passes on its own.
 3. **Look at it like a user.** UI changes: at desktop width *and* around 390 px, as an administrator *and* as
    a user without permissions. Anything a browser downloads: test it the way a browser asks
@@ -411,9 +414,9 @@ Short, because each one exists for a reason that has already cost somebody an ev
    table holding something Jellyfin cannot give back also goes into `backup::TABLES`.
 6. **Library reads must ask for real items** (`CollapseBoxSetItems=false`, `ExcludeLocationTypes=Virtual`).
    Whatever a read does not return is marked as removed, so a query that hides items loses data.
-7. **Text reaches the page through `h()` or `textContent`**, never `innerHTML`. No inline styles in markup
-   (the Content-Security-Policy forbids them). New tables go through `tables.js`. Reuse the existing
-   controls before inventing one.
+7. **What comes from a server reaches the page as a child in JSX**, or as an address that is checked, never as
+   markup: no `innerHTML`, no `dangerouslySetInnerHTML`. Build with [FinUI's components](../finui/components/index.md)
+   before inventing one; a table is a `<DataTable>`. Every text goes through `t('…')` and has its key in the catalogues.
 8. **An endpoint and its [HTTP API](api.md) page change together.** The page lives in
    [the docs repository](https://github.com/finstats/docs) (`docs/finstats/api.md`): open a pull request there beside
    the one here, and link the two.

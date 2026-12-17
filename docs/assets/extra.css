@@ -125,9 +125,21 @@
 .md-typeset .fs-stack td:first-child code { white-space: nowrap; }
 .md-typeset img { border-radius: 8px; }
 
+/* Props (tools/components.mjs): a type breaks between its words, and a default not at all. */
+.md-typeset .fs-props td code { overflow-wrap: break-word; }
+.md-typeset .fs-props--defaults td:nth-child(3) code { white-space: nowrap; }
+
+/* The index of components: a name and its line, in as many columns as there is room for. */
+.md-typeset .fs-index ul {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .8rem 1.4rem; margin: 1rem 0 0;
+}
+[dir] .md-typeset .fs-index li { list-style: none; margin: 0; color: var(--md-default-fg-color--light); font-size: .72rem; }
+.md-typeset .fs-index li a { display: block; font-size: .8rem; font-weight: 600; }
+
 /* Buttons: the accent filled for the first, an outline for the rest. */
 .md-typeset .md-button {
   color: var(--md-default-fg-color); border-color: var(--md-default-fg-color--lighter); border-radius: 10px;
+  margin: .2rem .2rem .2rem 0;
 }
 .md-typeset .md-button:is(:hover, :focus) {
   color: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color);
@@ -181,6 +193,8 @@
   .md-header__title { cursor: pointer; }
 
   .md-typeset { font-size: .9rem; line-height: 1.7; }
+  .md-typeset .fs-index li { font-size: .8rem; }
+  .md-typeset .fs-index li a { font-size: .9rem; }
   .md-nav { font-size: .85rem; }
   .md-nav__title { font-size: .95rem; }
   .md-search__input { font-size: .9rem; height: 3rem; }
@@ -242,5 +256,7 @@
   .fs-stack tbody tr { padding: .6rem .8rem; border-top: 1px solid var(--fs-line); }
   .fs-stack tbody tr:first-child { border-top: 0; }
   .md-typeset .fs-stack .md-typeset__table td { display: block; padding: .1rem 0; border: 0; }
-  .fs-defaults td:nth-child(2)::before { content: "Default: "; color: var(--md-default-fg-color--light); }
+  .fs-defaults td:nth-child(2)::before,
+  .fs-props--defaults td:nth-child(3)::before { content: "Default: "; color: var(--md-default-fg-color--light); }
+  .md-typeset .fs-props .md-typeset__table td:empty { display: none; }
 }

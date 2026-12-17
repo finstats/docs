@@ -926,7 +926,7 @@ An unknown `sort` is ignored (default order), never an error.
 | `/api/activity` | `when`, `user`, `title` (show name for episodes), `watched`, `progress` (the same rule as `completion`), `client`, `method`, `ip` (ignored without `see_network`) | newest first |
 | `/api/events` | `when`, `event`, `type`, `user` | newest first |
 
-Every other table is sorted in the browser (`web/assets/js/tables.js`); those endpoints are unchanged.
+Every other table is sorted in the browser (FinUI's data table); those endpoints are unchanged.
 
 ---
 
