@@ -61,9 +61,11 @@ hand**: run the script after a change to FinUI or FinMotion and commit what it w
 
 - **A page changes with what it describes.** A change to FinStats, FinUI or FinMotion that a page here describes comes
   with a commit here in the same sitting, never later.
-- **`main` is what is released**, because a push to it publishes. Pages for a FinStats version not yet released wait on a
-  branch named like FinStats' own (`dev-2.3.0`) and are merged with the release; FinUI and FinMotion publish from their
-  `main` on every push, so their pages go to `main` here when their change does.
+- **`main` is what is released**, because a push to it publishes at finstats.no. Pages for a version not yet released wait on
+  a local branch named like FinStats' own (`dev-2.5.0`), are pushed as `dev` and are merged with the release. `dev` is
+  published too, at finstats.no/dev/: marked as not released, kept out of search engines, and with FinUI's and FinMotion's
+  addresses pointing at their own `/dev/`. Pages takes one site at a time, so the workflow is the same file on both branches
+  and builds both on every push; FinUI and FinMotion do it the same way.
 - **`docs/finstats/api.md` is the HTTP contract the FinStats UI is written against**: an endpoint and its entry change
   together. FinStats' local QA reads it from here (`../docs/docs/finstats/api.md`) and fails on a route it does not list.
 - **The privacy and security promises are promises.** `finstats/privacy.md`, `finstats/security.md` and the sentences on
@@ -107,7 +109,7 @@ The same as FinStats:
 - **No LLM attribution of any kind**: no `Co-Authored-By:` for Claude or any model, no session link, no "Generated with…"
   line, in a commit message or anywhere else, whatever a tool defaults to.
 - One logical change per commit, standing on its own; commit as work lands.
-- **Never push unless explicitly told to.** A push to `main` publishes the site.
+- **Never push unless explicitly told to.** A push to `main` or `dev` publishes the site.
 - One commit identity, the repository's usual author.
 
 ## This repository is public

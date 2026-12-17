@@ -7,7 +7,8 @@ The documentation for [FinStats](https://github.com/finstats/finstats), [FinUI](
 
 Every page is Markdown under `docs/`, built with [MkDocs](https://www.mkdocs.org) and
 [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). The Pages workflow builds the site on every pull
-request and publishes it on every push to `main`.
+request and publishes `main` at [finstats.no](https://finstats.no/) and `dev`, the pages of the next version, at
+[finstats.no/dev](https://finstats.no/dev/).
 
 ## Writing a page
 
