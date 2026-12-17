@@ -4,8 +4,9 @@
 
 How [FinUI](../finui/index.md) moves. FinUI is the components: still, plain, complete on their own; FinMotion is an extra
 you put on top: one stylesheet and one component, `<Motion>`, and what FinUI draws moves: its switches, tabs, charts,
-tables, notices, dialogs and drawers among it. A phone's sheets keep the slide FinUI gives them. TypeScript, React and plain
-CSS that you copy and own, with no dependency but React, like FinUI.
+tables, notices, dialogs and drawers among it. A phone's sheets keep the slide FinUI gives them.
+
+**FinMotion is written in TypeScript**, like FinUI: React and plain CSS that you copy and own, with no dependency but React.
 
 [Install it](install.md){ .md-button .md-button--primary } [What moves](parts.md){ .md-button }
 

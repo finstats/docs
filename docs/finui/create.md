@@ -12,6 +12,8 @@ curl -fsSL https://finui.finstats.no/install.sh | sh -s -- 0101         # FinUI 
 curl -fsSL https://finui.finstats.no/install.sh | sh -s -- 0101 --css   # or one finui.css, with its fonts beside it
 ```
 
+What you get is **React components in TypeScript**: one `.tsx` file and one CSS file a component, yours to change.
+
 Nothing but `curl` and `sh`: no package manager, no Node. The installer writes only into an empty folder (`--dir` names
 another), and fetches everything before it writes anything. [Install](using.md) has the few lines that follow. Without a
 shell, the page downloads the stylesheet itself.

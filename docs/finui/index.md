@@ -2,9 +2,9 @@
 
 <p align="center"><img src="../assets/finui-logo.svg" width="88" height="88" alt=""></p>
 
-The React components [FinStats](https://github.com/finstats/finstats) is built from: buttons, fields, checkboxes, sliders,
+**FinUI is written in TypeScript.** It is the React components [FinStats](https://github.com/finstats/finstats) is built from: buttons, fields, checkboxes, sliders,
 date pickers and code inputs; cards, tables that sort by meaning, tabs, steps and timelines; dialogs that stack, drawers,
-sheets, popovers, menus and toasts; and charts (bars, lines, donuts, heatmaps). TypeScript and plain CSS that you copy into
+sheets, popovers, menus and toasts; and charts (bars, lines, donuts, heatmaps). Typed `.tsx` files and plain CSS that you copy into
 your project and own, in the spirit of shadcn/ui, light and dark from one set of tokens.
 
 [Install it](using.md){ .md-button .md-button--primary } [The components](components/index.md){ .md-button }
@@ -21,8 +21,9 @@ your project and own, in the spirit of shadcn/ui, light and dark from one set of
 
 - **Source, not a package.** One command copies the components into your project. They are yours from then on: open
   `button.tsx`, read it, change it.
-- **React, and nothing else.** Function components in strict TypeScript, for React 19 or
-  [Preact](using.md#with-preact). No other dependency, nothing from a CDN, no styling library: each component has a CSS file
+- **TypeScript, all of it.** Every component is a `.tsx` file in strict TypeScript with its props typed and explained, so
+  your editor completes them and a wrong one does not compile. Until December 2026 FinUI was plain JavaScript.
+- **React, and nothing else.** Function components for React 19 or [Preact](using.md#with-preact). No other dependency, nothing from a CDN, no styling library: each component has a CSS file
   beside it.
 - **Every colour is a token**, and every token is `light-dark(light, dark)` in `tokens.css`: one declaration, both themes.
   No other file names a colour, so a [preset](create.md) restyles all of it.
