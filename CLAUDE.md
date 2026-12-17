@@ -19,6 +19,8 @@ Four repositories, side by side under `~/projects`: `finstats`, `finui`, `finmot
 ```sh
 mkdocs serve                    # http://127.0.0.1:8000, reloads on save
 mkdocs build --strict           # what CI runs; a broken link, a missing anchor or a page outside the nav fails it
+node tools/components.mjs       # type-checks snippets/, then writes the pages made from FinUI's and FinMotion's source
+node tools/components.mjs --check   # writes nothing; fails when such a page is out of date
 pip install -r requirements.txt # the pinned versions CI uses (MkDocs 2.0 drops the plugins Material needs)
 ```
 
@@ -29,11 +31,31 @@ mkdocs.yml          the site, its theme and the nav; every page is listed in nav
 docs/index.md       the front page
 docs/finstats/      finstats: install, features, privacy, imports/ (index and one page per tracker), settings, updating, faq, tour,
                     security, reporting-security, api, contributing
-docs/finui/         FinUI: index, create, using, icons, blocks, phone
-docs/finmotion/     FinMotion: index, install, springs, layout
+docs/finui/         FinUI: index, using (install), create, icons, blocks, phone; components/ (written: one page a component)
+docs/finmotion/     FinMotion: index, install, springs, layout; react/, parts, classes, functions (written)
+snippets/finui/     more examples for a component's page: <component>/<n>-<what>.tsx, opening with `// # Its heading` and a
+                    line or two about it
+snippets/guide/     the code of the pages written by hand, taken in with `--8<-- "App.tsx"`
+snippets/tsconfig.json  holds all of it to the types of ../finui and ../finmotion
+tools/              components.mjs writes the pages (finui.mjs, finmotion.mjs), reading types.mjs, writing markdown.mjs
 docs/assets/        screenshots/, logo.svg, fonts/ (Inter and JetBrains Mono, OFL, licences beside them), extra.css
 docs/javascripts/   sheet-drag.js: on a phone, a drag closes the menu sheet and a tap on the bar opens the menu
 ```
+
+## The pages written from source
+
+`docs/finui/components/`, `docs/finmotion/react/` and `docs/finmotion/{parts,classes,functions}.md`, and their place in
+`mkdocs.yml`'s nav (between the `# components` and `# pieces` markers), are written by `tools/components.mjs` from the two
+libraries beside this repository (`FINUI_DIR`, `FINMOTION_DIR` name others; each needs its `npm ci`). **Never edit one by
+hand**: run the script after a change to FinUI or FinMotion and commit what it writes in the same sitting.
+
+- The example is `examples/<name>.tsx`, as it stands; when to use it, when not, its states and its accessibility are the
+  gallery's `meta` (`gallery/<name>.tsx`); the props are the types, each with its comment, else the gallery's words. So a
+  wrong word is put right there. `--gaps` names the props nobody has said anything about.
+- **Code on any page is a file that is type-checked**: a component's further examples go in `snippets/finui/`, a guide's in
+  `snippets/guide/`. Only shell, JSON, CSS and a line of configuration are written into a page.
+- The install pages were followed word for word in a new Vite and a new Next.js project (`FINUI_SITE` and `FINMOTION_SITE`
+  point the installers at a site built locally). Do it again when they change.
 
 ## The rules
 

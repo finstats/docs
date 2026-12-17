@@ -1,0 +1,30 @@
+{
+  // The examples the docs add to FinUI's and FinMotion's own, held to the types of the two beside this repository.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // A guide's `../finui/…` and `./finmotion/…` are the folders an install makes.
+    "rootDirs": [".", "./guide", "../.."],
+    "paths": {
+      "@/components/ui/*": ["../../finui/components/ui/*"],
+      "@/lib/*": ["../../finui/lib/*"],
+      "@/components/motion/*": ["../../finmotion/components/motion/*"],
+      "react": ["../../finui/node_modules/@types/react"],
+      "react/jsx-runtime": ["../../finui/node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["../../finui/node_modules/@types/react-dom"],
+      "react-dom/client": ["../../finui/node_modules/@types/react-dom/client"],
+      "preact": ["../../finui/node_modules/preact/src/index.d.ts"]
+    },
+    "typeRoots": ["../../finui/node_modules/@types"],
+    "types": ["react", "react-dom"]
+  },
+  "include": ["finui", "guide", "css.d.ts"]
+}
