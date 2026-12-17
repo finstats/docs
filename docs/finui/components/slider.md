@@ -102,6 +102,8 @@ A number picked along a track, or a stretch of it between two thumbs, by draggin
 | `marks` | `number[]` | `[]` | Values named under the track. |
 | `disabled` | `boolean` | `false` | Shown, not to be moved. |
 | `hideLabel` | `boolean` | `false` | Shows only the value, in a row that names the slider already; a screen reader still hears the name. |
+| `hideValue` | `boolean` | `false` | Leaves out the value, where it is written beside the slider already. |
+| `thumbNames` | `[from: string, to: string]` | `bothEnds(label)` | What the two thumbs are called, for a screen reader: "From" and "To". |
 
 </div>
 

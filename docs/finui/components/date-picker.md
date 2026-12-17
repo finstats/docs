@@ -39,7 +39,7 @@ It comes with the rest of [FinUI](../using.md), and is built with [Icon](icon.md
 
 A day in a form: when a backup should start, a release date, the first day of a range to keep. `min` and max bound it; the day chosen is said in full under the field.
 
-**Not for:** Several days or a range ([calendar](calendar.md), in its multiple or range mode, on the page). A time of day alone.
+**Not for:** How far back to look ([date-range](date-range.md)). Several days or a range on the page ([calendar](calendar.md), in its multiple or range mode). A time of day alone.
 
 **Comes as:** empty, a day chosen, with limits, the calendar open.
 

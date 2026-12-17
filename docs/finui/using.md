@@ -91,8 +91,8 @@ came with, which was made for another page.
     `'use client'`. A server component draws yours, and passes it what it fetched. They are drawn on the server all the
     same, and come alive in the browser.
 
-    The [calendar](components/calendar.md) and the [date picker](components/date-picker.md) mark today, which a page built
-    ahead of time cannot know. With Next's Cache Components on, put them in a `<Suspense>`.
+    The [calendar](components/calendar.md), the [date picker](components/date-picker.md) and the
+    [date range](components/date-range.md) go by today's date, which a page built ahead of time cannot know. With Next's Cache Components on, put them in a `<Suspense>`.
 
 From here: the [components](components/index.md), each with an example to copy.
 

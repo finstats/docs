@@ -44,6 +44,10 @@ permission is in *What each endpoint takes*. A request carrying both is judged o
 - **Common filters** (query string) on every `/api/stats/*`, `/api/activity`, `/api/users*`,
   `/api/libraries*`, `/api/items/*` endpoint:
   - `days`: integer window ending now. `0` or absent = all time.
+  - `from`, `to` (2.5.0): the days from one to another, as `from=2026-10-01&to=2026-10-31`, in place of `days`. Whole days in
+    the server's time zone, both included. `from` alone runs until today, `to` alone from the beginning; a day after today
+    is today, and the two the other way round are the same span. Anything that is not a day is a `400`. `previous` is then
+    the same number of days right before.
   - `user_id`: restrict to these users: one id, or several separated by commas
     (`user_id=a1b2,c3d4`). Absent or empty = everybody.
   - `library_id`: restrict to one library.
@@ -2359,6 +2363,9 @@ colours, the layout) stays each browser's own choice.
 
 `GET /api/auth/me` → `user.now_playing` (2.5.0): how many streams `/api/now-playing` shows this person now, so a page can open
 at the size it will have; `null` through a key that may not read it.
+
+`user.first_day` (2.5.0): the day their history begins on (`"2025-03-01"`, the server's time zone), their own without
+`see_everyone`; `null` while nothing has been played, and through a key without `statistics:read`.
 
 `GET /api/auth/me` → `user.welcomed`: whether this person has been through it, on any browser. `PUT /api/me/welcomed`
 (no body) → `{"welcomed": true}`: the caller has been, and nobody else; doing it again changes nothing. Anyone signed in;

@@ -43,7 +43,7 @@ Choosing when: a day to look at, the days of a plan, the week a report covers. M
 
 **Not for:** A date somebody types better than they find (a birthday years back: a field). A time of day (time slots).
 
-**Comes as:** one day, several days, a range, within limits, week starting Sunday.
+**Comes as:** one day, several days, a range, within limits, week starting Sunday, two months.
 
 ## More examples
 
@@ -71,7 +71,7 @@ One marked * has to be given.
 
 ### `<Calendar>`
 
-A month to pick in. The arrows move a day or a week, Home and End to the week's ends, Page Up and Down a month (with Shift a year).
+A month to pick in, or two of them. The arrows move a day or a week, Home and End to the week's ends, Page Up and Down a month (with Shift a year). Given another value from outside, it turns to the month of the day that is new in it.
 
 <div class="fs-stack fs-props fs-props--defaults" markdown>
 
@@ -87,6 +87,8 @@ A month to pick in. The arrows move a day or a week, Home and End to the week's 
 | `max` | `string | null` |  | The last one. |
 | `limit` | `number` |  | The most days that can be picked in multiple. |
 | `weekStart` | `0 | 1` | `1` | 1 for Monday, 0 for Sunday. |
+| `months` | `1 | 2` | `1` | Two months side by side, the one on the left first. Days of the months around them are left out: they stand beside. |
+| `sixWeeks` | `boolean` | `false` | Six weeks whatever the month, so that what is under it stays where it is as the months turn. |
 | `locale` | `string` | `appLocale()` | The language of its months and days; by default the app's. |
 | `label` | `string` | `'Calendar'` | Names it. |
 

@@ -7,7 +7,7 @@ description: Every component of FinUI, each with an example to copy.
 
 # Components
 
-75 of them, each with an example to copy, its props and its keys. They are all [live in the gallery](https://finui.finstats.no/#/components), where every one can be switched about in light, in dark and at a phone’s width.
+76 of them, each with an example to copy, its props and its keys. They are all [live in the gallery](https://finui.finstats.no/#/components), where every one can be switched about in light, in dark and at a phone’s width.
 
 ## Primitives
 
@@ -96,6 +96,8 @@ Whole parts of a page: lists, tables, dialogs, menus.
   Makes a table readable and sortable: a scroll box, sort buttons in every header, a filter as you type.
 - [Date picker](date-picker.md)
   Takes a day, typed in the ways people write one or picked on a calendar that opens under the field.
+- [Date range](date-range.md)
+  How far back to look: a few ranges with a name, and "Custom", which opens a panel to choose the first and the last day in.
 - [Desktop nav](desktop-nav.md)
   The menu of a wide screen, in eight styles the person chooses between, the sidebars on either side.
 - [Drawer](drawer.md)

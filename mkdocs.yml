@@ -155,6 +155,7 @@ nav:
               - Context menu: finui/components/context-menu.md
               - Data table: finui/components/data-table.md
               - Date picker: finui/components/date-picker.md
+              - Date range: finui/components/date-range.md
               - Desktop nav: finui/components/desktop-nav.md
               - Drawer: finui/components/drawer.md
               - Dropdown menu: finui/components/dropdown-menu.md

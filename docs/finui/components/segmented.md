@@ -61,13 +61,14 @@ A few choices side by side (a measure, a range, a sort) of which one is on. The 
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `options` * | `SegmentedOption<Value>[]` |  | `[{ value, label, title }]`. |
+| `options` * | `SegmentedOption<Value>[]` |  | `[{ value, label, title, icon, opens }]`. One with opens is pressed to open something to choose in, instead of being chosen; an arrow only stops at it. |
 | `value` | `Value` |  | The value chosen. |
 | `defaultValue` | `Value` |  | The one chosen to begin with, for a control that holds its own state. |
 | `onChange` | `(value: Value) => void` |  | When another is chosen. |
 | `label` * | `string` |  | What the choice is of: the group's name to a screen reader. |
 | `size` | `'sm' | 'md'` | `'md'` | Small, to sit beside a card's title. |
 | `className` | `string` |  | A class of yours, beside its own. |
+| `ref` | `Ref<HTMLDivElement>` |  | The element it draws. |
 
 </div>
 
@@ -80,6 +81,20 @@ A few choices side by side (a measure, a range, a sort) of which one is on. The 
 | `value` * | `Value` | Its value. |
 | `label` * | `string` | Its words. |
 | `title` | `string` | Its heading. |
+| `icon` | `ReactNode` | Before its words: an icon. |
+| `opens` | `SegmentedOpening` | One that opens something to choose in, instead of being chosen as it stands. |
+
+</div>
+
+#### `SegmentedOpening`
+
+<div class="fs-stack fs-props" markdown>
+
+| Field | Type | What it does |
+| --- | --- | --- |
+| `onOpen` * | `(button: HTMLButtonElement) => void` | It was pressed, with the pointer, Enter or Space, chosen or not. An arrow only stops at it. |
+| `open` * | `boolean` | What it opens is open. |
+| `id` | `string` | The id of what it opens. |
 
 </div>
 

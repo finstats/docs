@@ -44,7 +44,7 @@ export function SortPopover() {
 ## Import
 
 ```tsx
-import { Popover, PopoverCard } from '@/components/ui/popover';
+import { Popover, PopoverBox, PopoverCard } from '@/components/ui/popover';
 ```
 
 It comes with the rest of [FinUI](../using.md).
@@ -110,7 +110,7 @@ A small box beside what opened it: more about a thing, a short form, a few choic
 | `trigger` * | `ReactElement<TriggerProps>` | The button it hangs from: a `<Button>`, or anything that passes its props on to a button. |
 | `label` * | `string` | Its name for a screen reader. |
 | `side` | `'bottom' | 'top' | 'right' | 'left'` | Where it opens. It moves to the other side when there is no room on this one. |
-| `align` | `'start' | 'center' | 'end'` | Which edge of the trigger it lines up with. |
+| `align` | `'start' | 'center' | 'end' | 'fit'` | Which edge of the trigger it lines up with. |
 | `children` * | `ReactNode | ((close: () => void) => ReactNode)` | What is in it; a function gets what closes it. |
 
 </div>
@@ -128,6 +128,28 @@ What a popover needs to give the button it hangs from.
 | `aria-haspopup` | `'dialog'` |  |
 | `aria-expanded` | `boolean` |  |
 | `aria-controls` | `string` |  |
+
+</div>
+
+### `<PopoverBox>`
+
+The box alone, for a component that opens one itself: draw it in the page's body for as long as it is open.
+
+<div class="fs-stack fs-props fs-props--defaults" markdown>
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `id` * | `string` |  | What its opener names in `aria-controls`. |
+| `label` * | `string` |  | Its name for a screen reader. |
+| `anchor` * | `RefObject<HTMLElement | null>` |  | What it opens beside. |
+| `opener` | `RefObject<HTMLElement | null>` | `anchor` | What opens it and closes it again, where that is only a part of the anchor: a press on it is not one outside. |
+| `side` | `'bottom' | 'top' | 'right' | 'left'` |  | Where it opens. It moves to the other side when there is no room on this one. |
+| `align` | `'start' | 'center' | 'end' | 'fit'` |  | Which edge of the anchor it lines up with; `'fit'` is the start, or the end when it has room only that way. |
+| `onEscape` * | `() => void` |  | Esc was pressed: close it, and give the focus back. |
+| `onPressOutside` * | `() => void` |  | Something else was pressed: close it. |
+| `trap` | `boolean` |  | Tab stays inside it, for one that holds a form. |
+| `className` | `string` |  | A class of yours, beside its own. |
+| `children` * | `ReactNode` |  | What is in it. |
 
 </div>
 
