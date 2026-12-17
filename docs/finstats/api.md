@@ -2357,6 +2357,9 @@ and none is every library. The Libraries page and each library's own page pick t
 The welcome is asked once a person, whichever browser they first sign in on; what it asks (the language, the formats, the
 colours, the layout) stays each browser's own choice.
 
+`GET /api/auth/me` → `user.now_playing` (2.5.0): how many streams `/api/now-playing` shows this person now, so a page can open
+at the size it will have; `null` through a key that may not read it.
+
 `GET /api/auth/me` → `user.welcomed`: whether this person has been through it, on any browser. `PUT /api/me/welcomed`
 (no body) → `{"welcomed": true}`: the caller has been, and nobody else; doing it again changes nothing. Anyone signed in;
 recorded once in the audit log as `welcomed`. It travels in a backup, and a restore keeps one this install already has.
