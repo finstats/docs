@@ -2,7 +2,7 @@
 
 Thanks for wanting to help. FinStats is a small project with a narrow idea of itself, and this page tells you
 how to report a problem, suggest something, or send a change that is likely to be merged. Everyone taking part
-is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.6.1/CODE_OF_CONDUCT.md).
+is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.6.0/CODE_OF_CONDUCT.md).
 
 
 ## Ways to help
@@ -96,7 +96,7 @@ Rust changes need a restart. Release builds and the Docker image compile the UI 
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
 
-[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.6.1/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
+[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.6.0/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
 ## A local Docker setup
@@ -223,6 +223,6 @@ container is a channel.
 
 ## Licence
 
-FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.6.1/LICENSE) (`GPL-3.0-only`). By contributing
+FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.6.0/LICENSE) (`GPL-3.0-only`). By contributing
 you agree that your contribution is licensed under the same terms, and you confirm that you wrote it or
 otherwise have the right to submit it under that licence. You keep the copyright to your work.
