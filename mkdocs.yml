@@ -84,6 +84,11 @@ markdown_extensions:
 extra:
   version:
     provider: mike
+  # In the footer of every page.
+  social:
+    - icon: fontawesome/solid/palette
+      link: https://finstats.github.io/branding/
+      name: The brand of FinStats, FinUI and FinMotion
 
 # The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
 hooks:
