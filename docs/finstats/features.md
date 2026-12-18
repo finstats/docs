@@ -16,7 +16,7 @@ people who speak them are welcome.
 
 ## Answers, not just charts
 
-<img src="../assets/screenshots/playback.png" alt="Playback page: play methods, concurrent streams over time, which clients transcode, how far people get" width="100%">
+<img src="../../assets/screenshots/playback.png" alt="Playback page: play methods, concurrent streams over time, which clients transcode, how far people get" width="100%">
 
 - **How busy does it get?** Peak concurrent streams over time, and how many of them transcode.
 - **Which apps cause transcoding?** Every client, split by direct play, remux and transcode, with the reasons Jellyfin reports.
@@ -57,7 +57,7 @@ streams your server could take: it cannot know, so it shows what it has seen.
 
 ## Is that really them?
 
-<img src="../assets/screenshots/security.png" alt="Security page: a world map with a dot for every place people watch from, home in green, a live stream pulsing, a dashed line for an impossible trip from London to New York, and the alerts underneath" width="100%">
+<img src="../../assets/screenshots/security.png" alt="Security page: a world map with a dot for every place people watch from, home in green, a live stream pulsing, a dashed line for an impossible trip from London to New York, and the alerts underneath" width="100%">
 
 The **Security** page puts every play and sign-in on a world map: home is one dot, places away from
 home another colour, streams running right now pulse, and failed sign-ins from outside show up in red.
@@ -69,7 +69,7 @@ machine and the map is drawn by FinStats itself, so no address or coordinate is 
 
 ## What is coming in
 
-<img src="../assets/screenshots/pipeline.png" alt="Pipeline page: requests from Seerr with how long each took and whether it was watched, the upcoming calendar, and the live download list" width="100%">
+<img src="../../assets/screenshots/pipeline.png" alt="Pipeline page: requests from Seerr with how long each took and whether it was watched, the upcoming calendar, and the live download list" width="100%">
 
 FinStats can also watch the rest of your setup, read-only: **Sonarr**, **Radarr** and **Seerr**, several of a kind if you
 have them. Your download client needs no setup of its own: Sonarr and Radarr already talk to it, and FinStats reads what
@@ -88,7 +88,7 @@ in FinStats' own database, are never shown again, and are never part of a backup
 
 ## Every play, down to the pause button
 
-<img align="right" src="../assets/screenshots/timeline.png" alt="Play details with a timeline: started, paused, resumed, subtitles switched, skipped ahead, stopped" width="46%">
+<img align="right" src="../../assets/screenshots/timeline.png" alt="Play details with a timeline: started, paused, resumed, subtitles switched, skipped ahead, stopped" width="46%">
 
 Other tools store one line per play. FinStats records what happened *during* it: every pause and
 resume, every skip, audio and subtitle switches, the moment a direct play turned into a transcode,
@@ -143,7 +143,7 @@ included, and nothing is written to Jellyfin, Seerr, Sonarr or Radarr.
 
 ## Your year in review
 
-<img src="../assets/screenshots/recap.png" alt="Recap: Your 2025, replayed. The top posters fanned out beside the headline, above a waveform of the year with one bar per week" width="100%">
+<img src="../../assets/screenshots/recap.png" alt="Recap: Your 2025, replayed. The top posters fanned out beside the headline, above a waveform of the year with one bar per week" width="100%">
 
 A personal recap for every user, in the spirit of Spotify Wrapped: hours watched, top shows, movies,
 music and genres, the actors and directors you spent the most time with, and a viewing
