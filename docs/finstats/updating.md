@@ -13,10 +13,6 @@ backups there. After an update, the **Patch notes** tab shows a dot until you ha
 notes are on the [releases page](https://github.com/finstats/finstats/releases) and in [CHANGELOG.md](https://github.com/finstats/finstats/blob/main/CHANGELOG.md); here they are under
 [Patch notes](patch-notes/index.md).
 
-Updates only go forward. The database remembers the newest version that has opened it, and an older FinStats
-refuses to start on it rather than risk your history; the message says how to get going again. To really go back to
-an older version, start it on an empty data folder and restore one of the backups (`finstats restore <file>`).
-
 ## Moving FinStats to another machine
 
 Download a backup under **Settings → Backups**, set up the new FinStats, and restore the file on its
