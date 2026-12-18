@@ -2,7 +2,7 @@
 
 Thanks for wanting to help. FinStats is a small project with a narrow idea of itself, and this page tells you
 how to report a problem, suggest something, or send a change that is likely to be merged. Everyone taking part
-is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.6.4/CODE_OF_CONDUCT.md).
+is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.6.3/CODE_OF_CONDUCT.md).
 
 
 ## Ways to help
@@ -39,10 +39,7 @@ Knowing this saves you from building something that cannot be merged.
 - **No front-end build step.** The web UI is plain ES modules with no dependencies. Please do not add a
   framework, a bundler or a CDN.
 - **Few dependencies.** Every crate is something to audit and keep alive. Adding one needs a reason, and a
-  GPL-3.0-compatible licence. It also needs its licence recorded: run `python3 tools/make-third-party.py`
-  (after `cargo fetch`) and commit the updated `THIRD-PARTY.json` with the change. `cargo test` fails while
-  that file does not cover every package in `Cargo.lock`, and the app shows the result under
-  **Settings → Licences**.
+  GPL-3.0-compatible licence.
 - **Personal where it matters.** The recap is one person's year, and there is deliberately no whole-server
   edition; permissions are enforced on the server, never only in the UI.
 
@@ -99,7 +96,7 @@ Rust changes need a restart. Release builds and the Docker image compile the UI 
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
 
-[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.6.4/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
+[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.6.3/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
 ## A local Docker setup
@@ -226,6 +223,6 @@ container is a channel.
 
 ## Licence
 
-FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.6.4/LICENSE) (`GPL-3.0-only`). By contributing
+FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.6.3/LICENSE) (`GPL-3.0-only`). By contributing
 you agree that your contribution is licensed under the same terms, and you confirm that you wrote it or
 otherwise have the right to submit it under that licence. You keep the copyright to your work.
