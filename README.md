@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/assets/logo.svg" width="88" height="88" alt=""></p>
 
-# FinStats 1.6.5 docs
+# FinStats 1.6.4 docs
 
-> **This branch is the documentation of FinStats 1.6.5**, published at
-> [finstats.no/1.6.5](https://finstats.no/1.6.5/) by `main`'s workflow. It changes only to put something right; what
+> **This branch is the documentation of FinStats 1.6.4**, published at
+> [finstats.no/1.6.4](https://finstats.no/1.6.4/) by `main`'s workflow. It changes only to put something right; what
 > comes next is written on `main` and `dev`.
 
-FinStats 1.6.5 came out before this documentation had a repository of its own: its documentation was the README,
-the `docs/` folder, `CONTRIBUTING.md` and `SECURITY.md` of [FinStats at v1.6.5](https://github.com/finstats/finstats/tree/v1.6.5). These pages say the same
+FinStats 1.6.4 came out before this documentation had a repository of its own: its documentation was the README,
+the `docs/` folder, `CONTRIBUTING.md` and `SECURITY.md` of [FinStats at v1.6.4](https://github.com/finstats/finstats/tree/v1.6.4). These pages say the same
 in the shape the documentation has had since, and nothing that release did not have. The screenshots are the ones it
 carried in `docs/screenshots/`.
 
@@ -17,7 +17,7 @@ mkdocs build --strict    # needs FinStats beside this checkout (../finstats, or 
 ```
 
 The site's look is `main`'s (`overrides/`, `docs/assets/`, `docs/javascripts/`); the Patch notes are written at build
-time from FinStats' `CHANGELOG.md`, up to 1.6.5 (`extra.finstats_version` in `mkdocs.yml`).
+time from FinStats' `CHANGELOG.md`, up to 1.6.4 (`extra.finstats_version` in `mkdocs.yml`).
 
 ## Licence
 
