@@ -1,4 +1,4 @@
-# FinStats 2.0.4
+# FinStats 2.0.3
 
 <p align="center"><img src="assets/logo.svg" width="88" height="88" alt=""></p>
 
@@ -20,8 +20,8 @@ Jellyfin tells you what is playing right now. It does not tell you that one clie
 that four people stream at once every Saturday, or that a third of your disk is films nobody has ever pressed play on.
 
 FinStats watches your server quietly in the background and turns that into answers. It is a lightweight alternative to
-Jellystat and Streamystats: a single small program with its own built-in database, using **under 100 MB of memory**,
-where each of those needs around half a gigabyte. Nothing else to install, nothing to maintain.
+Jellystat and Streamystats: a single small program with its own built-in database, using about **20 MB of memory**.
+Nothing else to install, nothing to maintain.
 
 Already using Jellystat or Streamystats? [Bring your history with you](finstats/imports/index.md). It takes seconds.
 
@@ -39,12 +39,12 @@ Already using Jellystat or Streamystats? [Bring your history with you](finstats/
 ## License
 
 FinStats is free software under the
-[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.0.4/LICENSE). You may use, study, share and
+[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.0.3/LICENSE). You may use, study, share and
 change it; if you distribute a modified version, it has to stay under the same license with its source available. It
 comes with no warranty.
 
 The bundled fonts (Inter and JetBrains Mono) are under the SIL Open Font License 1.1
-([Inter](https://github.com/finstats/finstats/blob/v2.0.4/web/assets/fonts/LICENSE-Inter.txt),
-[JetBrains Mono](https://github.com/finstats/finstats/blob/v2.0.4/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
+([Inter](https://github.com/finstats/finstats/blob/v2.0.3/web/assets/fonts/LICENSE-Inter.txt),
+[JetBrains Mono](https://github.com/finstats/finstats/blob/v2.0.3/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
 
 <small>Screenshots show generated demo data: invented users, titles and artwork.</small>
