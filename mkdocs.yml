@@ -1,9 +1,9 @@
 site_name: FinStats docs
-site_url: https://finstats.no/
+site_url: https://finstats.no/2.2.0/
 site_description: Documentation for FinStats, the playback-statistics server for Jellyfin, and for FinUI and FinMotion.
-repo_url: https://github.com/finstats/docs
-repo_name: finstats/docs
-edit_uri: edit/main/docs/
+repo_url: https://github.com/finstats/finstats
+repo_name: finstats/finstats
+edit_uri: https://github.com/finstats/docs/edit/2.2.0/docs/
 copyright: FinStats, FinUI and FinMotion are free software under the GNU General Public License v3.0.
 
 theme:
@@ -96,3 +96,14 @@ nav:
       - Install: finmotion/install.md
       - Four springs: finmotion/springs.md
       - Where things are: finmotion/layout.md
+
+# The header's version selector (it reads versions.json at the site's root), and the release these pages document:
+# the Patch notes stop at it.
+extra:
+  version:
+    provider: mike
+  finstats_version: "2.2.0"
+
+# The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
+hooks:
+  - hooks/patch_notes.py
