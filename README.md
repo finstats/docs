@@ -7,9 +7,10 @@ The documentation for [FinStats](https://github.com/finstats/finstats), [FinUI](
 
 Every page is Markdown under `docs/`, built with [MkDocs](https://www.mkdocs.org) and
 [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). The Pages workflow builds the site on every pull
-request and publishes `main` at [finstats.no](https://finstats.no/) and `dev`, the pages of the next version, at
-[finstats.no/dev](https://finstats.no/dev/). A choice in the header switches between the two and stays on the same page
-when the other one has it.
+request and publishes `main` at [finstats.no](https://finstats.no/), `dev`, the pages of the next version, at
+[finstats.no/dev](https://finstats.no/dev/), and every older release's documentation at `finstats.no/X.Y.Z/`, from a
+branch of its own named after that release. A choice in the header switches between them and stays on the same page
+when the other one has it. The **Patch notes** pages are written at build time from FinStats' `CHANGELOG.md`.
 
 ## Writing a page
 
@@ -18,7 +19,18 @@ pip install -r requirements.txt
 mkdocs serve                  # http://127.0.0.1:8000, reloads as you save
 mkdocs build --strict         # what CI runs: a broken link, a missing anchor or a page left out of the nav fails it
 node tools/components.mjs     # writes the pages of FinUI's components and FinMotion's pieces, from ../finui and ../finmotion
+python3 tools/build-site.py --out _site   # the whole site as finstats.no serves it, every version included
 ```
+
+A build needs [FinStats](https://github.com/finstats/finstats) checked out beside this repository (`../finstats`, or
+`FINSTATS_DIR`), with its tags: the Patch notes are read from its `CHANGELOG.md`.
+
+## Versions
+
+Each FinStats release has a branch here named after it (`1.0.0`, ..., `2.4.1`) holding its documentation as it was.
+When a release comes out, its branch is made from `main` once that release's pages are merged there, and pushed with
+it; the header's list then has it, and nothing else needs to change. A version branch carries no workflow: `main`'s
+build publishes every one of them.
 
 - A new page goes into `nav` in `mkdocs.yml`.
 - A component's page is written from its source: its words, its props and its example are changed in FinUI or FinMotion, and
