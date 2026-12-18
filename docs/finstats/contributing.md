@@ -2,7 +2,7 @@
 
 Thanks for wanting to help. FinStats is a small project with a narrow idea of itself, and this page tells you
 how to report a problem, suggest something, or send a change that is likely to be merged. Everyone taking part
-is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.4.0/CODE_OF_CONDUCT.md).
+is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.3.0/CODE_OF_CONDUCT.md).
 
 
 ## Ways to help
@@ -29,9 +29,9 @@ Knowing this saves you from building something that cannot be merged.
 - **Light.** One binary, a bundled SQLite database, about 20 MB of memory. No database server, no queue, no
   cache service. A change that needs a second container will not be merged.
 - **Private.** No telemetry, no accounts, nothing loaded from other hosts. By default the only request it makes
-  to anything but your Jellyfin is an anonymous "what is my IP" lookup, made once and switchable off; the one other, downloading
+  to anything but your Jellyfin is an anonymous "what is my IP" lookup that can be switched off; the one other, downloading
   a geolocation database for the Security map, stays off until the owner asks for it, and addresses are always looked up
-  locally. Settings → Outbound connections lists every destination, so a new one cannot be added quietly: it shows up there. The [privacy page](privacy.md), the
+  locally. The [privacy page](privacy.md), the
   README and the [security model](security.md) state these things as promises; a change that would make one of
   those sentences untrue has to change the sentence too, and will be looked at very hard.
 - **No front-end build step.** The web UI is plain ES modules with no dependencies. Please do not add a
@@ -94,7 +94,7 @@ Rust changes need a restart. Release builds and the Docker image compile the UI 
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
 
-[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.4.0/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
+[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.3.0/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
 ## A local Docker setup
@@ -221,6 +221,6 @@ container is a channel.
 
 ## Licence
 
-FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.4.0/LICENSE) (`GPL-3.0-only`). By contributing
+FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.3.0/LICENSE) (`GPL-3.0-only`). By contributing
 you agree that your contribution is licensed under the same terms, and you confirm that you wrote it or
 otherwise have the right to submit it under that licence. You keep the copyright to your work.
