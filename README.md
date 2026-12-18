@@ -15,7 +15,26 @@ request and publishes it on every push to `main`.
 pip install -r requirements.txt
 mkdocs serve                  # http://127.0.0.1:8000, reloads as you save
 mkdocs build --strict         # what CI runs: a broken link, a missing anchor or a page left out of the nav fails it
+python3 tools/build-site.py --out _site   # the whole site as finstats.no serves it, every version included
 ```
+
+A build needs [FinStats](https://github.com/finstats/finstats) checked out beside this repository (`../finstats`, or
+`FINSTATS_DIR`), with its tags: the Patch notes are read from its `CHANGELOG.md`.
+
+## Versions
+
+Each FinStats release has a branch here named after it (`1.0.0`, ..., `2.4.1`) holding its documentation as it was.
+When a release comes out, its branch is made from `main` once that release's pages are merged there, and pushed with
+it; the header's list then has it, and nothing else needs to change. A version branch carries no workflow: `main`'s
+build publishes every one of them.
+
+- A new page goes into `nav` in `mkdocs.yml`.
+- A component's page is written from its source: its words, its props and its example are changed in FinUI or FinMotion, and
+  more examples are files in `snippets/`. A page that begins with "Written by tools/components.mjs" is not edited by hand.
+- Pictures go under `docs/assets/`. Screenshots show invented data only (people, titles, addresses), never a real
+  server's.
+- A page that describes behaviour changes in the same sitting as that behaviour: link the pull request here to the one
+  in the code's repository.
 
 - A new page goes into `nav` in `mkdocs.yml`.
 - Pictures go under `docs/assets/`. Screenshots show invented data only (people, titles, addresses), never a real

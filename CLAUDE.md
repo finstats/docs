@@ -19,6 +19,7 @@ Four repositories, side by side under `~/projects`: `finstats`, `finui`, `finmot
 ```sh
 mkdocs serve                    # http://127.0.0.1:8000, reloads on save
 mkdocs build --strict           # what CI runs; a broken link, a missing anchor or a page outside the nav fails it
+python3 tools/build-site.py --out _site   # the whole site: main at the root, dev at /dev/, every version branch
 pip install -r requirements.txt # the pinned versions CI uses (MkDocs 2.0 drops the plugins Material needs)
 ```
 
@@ -33,7 +34,36 @@ docs/finui/         FinUI: index, create, using, icons, blocks, phone
 docs/finmotion/     FinMotion: index, install, springs, layout
 docs/assets/        screenshots/, logo.svg, fonts/ (Inter and JetBrains Mono, OFL, licences beside them), extra.css
 docs/javascripts/   sheet-drag.js: on a phone, a drag closes the menu sheet and a tap on the bar opens the menu
+hooks/              patch_notes.py: the Patch notes pages, written at build time from FinStats' CHANGELOG.md
+tools/build-site.py the whole site with every version, the one script CI and a machine both run
 ```
+
+Every build reads FinStats' `CHANGELOG.md` for the Patch notes, so it needs FinStats beside this checkout
+(`../finstats`, or `FINSTATS_DIR`) with its tags.
+
+## Versions and patch notes
+
+- **Every FinStats release has a branch here named after it** (`1.0.0` to `2.4.1`, no `v`): the documentation as it
+  was for that release, an ordinary docs tree that builds by itself, published at `finstats.no/X.Y.Z/` with a banner
+  that names the newest release and `noindex`. The header's version selector lists exactly these branches (newest
+  first), after the root (`main`, titled with FinStats' newest release) and Dev. The newest release's branch is not
+  built twice: the root is its documentation. `tools/build-site.py` finds them by name (`X.Y.Z` exactly) and writes
+  `versions.json` from that list, so a branch is all a version needs to be listed.
+- **A version branch carries no workflow and no build script**: only `main`'s copy builds the site, so an old copy
+  can never publish it. A correction on one is published by the next push to `main` or `dev`, or by Run workflow.
+- **The release step.** When FinStats X.Y.Z is out and `dev-X.Y.Z` has been merged into `main`, branch `X.Y.Z` is made
+  from that `main`, its version commit added (`extra.finstats_version: "X.Y.Z"`, `site_url` and `edit_uri` for
+  `/X.Y.Z/`, the workflow and `tools/build-site.py` removed, the README's line saying what the branch is; the 2.4.1
+  branch's last commit is the pattern), and it is pushed together with `main`. Nothing else: until the next release it
+  is the root, after it `/X.Y.Z/`. A release tag without a branch is named in the build's warnings.
+- Where each existing branch came from is in its version commit's message: 2.2.0 to 2.4.1 from this repository's
+  history (the commit that documented each release), 1.0.0 to 2.1.2 written by hand from that release's README and
+  `docs/` (and `CONTRIBUTING.md`, `SECURITY.md`), in today's look, saying nothing that release did not have; 2.1.2 is
+  the model the older ones are made from.
+- **The Patch notes are never copied here**: `hooks/patch_notes.py` writes them at build time from FinStats'
+  `CHANGELOG.md` at its newest release tag (`FINSTATS_NOTES_REF` names another; the dev build reads FinStats' `dev`),
+  one page a series and an index, each release's heading linkable as `#vX.Y.Z`, under FinStats → Patch notes. A
+  version branch's notes stop at its own release.
 
 ## The rules
 
