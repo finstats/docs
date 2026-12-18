@@ -45,6 +45,6 @@ set with `PUID` and `PGID`). Set `TZ` to your own timezone so "today" and "eveni
 
 ## Next
 
-- Coming from Jellystat, Streamystats or Tautulli? [Bring your history](imports/index.md).
+- Coming from Jellystat or Streamystats? [Bring your history](imports/index.md).
 - Everything works out of the box; [Settings](settings.md) says what you can tune.
 - Behind a reverse proxy, set `FINSTATS_TRUST_PROXY=1` ([questions](faq.md#can-i-put-it-behind-a-reverse-proxy)).

@@ -290,61 +290,8 @@ where `marked_watched` counts rows that were never a play: Jellyfin reported the
 Streamystats wrote a row as long as the whole runtime for a viewing nobody saw. Those are never
 imported. A Streamystats export carries no libraries, items or users of its own.
 
-**Tautulli** (Plex's history) imports in two steps, because its people are not Jellyfin's: nobody is
-guessed, the owner wires each Plex user to a Jellyfin user. All four need `manage`.
-
-`POST /api/import/tautulli`: the **raw request body** is the backup (Tautulli's `.db`, or the `.zip`
-holding it). Nothing is imported: the file waits for its wires (one at a time; a new upload replaces
-it) and the answer is the board:
-
-```jsonc
-{"board": {
-  "plex_users": [{"id": 101, "name": "Robin", "plays": 12, "first_at": 0 | null, "last_at": 0 | null}],
-  // plays: viewings that would come in (films and episodes); a user with none is still listed
-  "jellyfin_users": [{"id": "…", "name": "alice", "has_image": true}]
-}}
-```
-
-Never a Plex token or e-mail address: the backup holds both, and they are never read. `400` for an
-empty file or one that is not a Tautulli database; `409` while an import or a restore runs.
-
-`GET /api/import/tautulli` → `{"board": … | null}`: the board of a backup still waiting for its wires.
-`DELETE /api/import/tautulli` → `{ok:true}`: put it away, removing the file.
-
-`POST /api/import/tautulli/run` with `{"wires": [{"plex_user_id": 101, "jellyfin_user_id": "…"}]}` →
-`202 {ok:true}`, then task `import_tautulli`, whose `result` holds
-`{"plays_imported","plays_skipped","not_wired","other_media","users_wired"}`. `not_wired`: viewings
-of Plex users without a wire, which stay behind; `other_media`: music, clips, photos and Live TV,
-which are not imported. A Plex user may have one wire; several may go into one Jellyfin user. `400`
-for no wire, a Plex user wired twice, or either end naming somebody who is not there; `409` when no
-backup is waiting. The file is removed when the import ends, whatever its outcome, and also at
-start-up and after six hours of waiting.
-
-**Titles the library does not have under that name.** All three need `manage`.
-
-`GET /api/library/missing` → every film, video and episode plays point at that the library lacks (usually from an
-import, whose server named things differently): films by name first, then episodes by show, season and number:
-
-```jsonc
-{"missing": [{"id": "plex:5", "item_type": "Movie" | "Video" | "Episode", "name": "Star Wars: Episode V - The Empire Strikes Back (1980)",
-              "series_name": null, "season": null, "episode": null, "plays": 2, "last_at": 0,
-              "sources": ["tautulli"],      // where its plays came from, in the order Activity's tracker filter lists them
-              "suggestions": [ /* up to 3 candidates, likeliest first; see below */ ]}]}
-```
-
-`GET /api/library/missing/{id}/candidates?q=` → `{"candidates": [{"id", "item_type", "name", "year", "series_name", "season",
-"episode"}]}`, at most 8: without `q`, worked out from its names (fuzzy, either way round, by Jellyfin's original title
-too, and for an episode by its own name wherever a guide moved it); with `q`, every film and episode matching what was
-typed. `404` when nothing is missing under that id.
-
-`POST /api/library/locate` with `{"from": "plex:5", "to": "<item id>"}` → `{"moved": 2}`: the plays of `from` become plays
-of `to`, named, typed and placed as the library has it (a film may be located as a show's special, and the other way
-round), under the same rule for a play the history already has as re-linking. The choice is kept, so plays arriving under
-`from` again (a re-import) are attached by it. `404` when `from` is not missing or `to` is not in the library, `400`
-when `to` is a whole show or season. Recorded in the audit log as `title_located`.
-
-**One import runs at a time**, any kind: they write to the same tables, so whichever is not running
-answers `409` while another is.
+**One import runs at a time**, either kind: both write to the same tables, so whichever is not
+running answers `409` while the other is.
 
 Re-importing the same backup is safe: a play is recognised by the tracker's own id for it and,
 failing that, by the same person watching the same item with either end of the play within
