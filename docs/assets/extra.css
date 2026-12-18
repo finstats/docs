@@ -244,3 +244,15 @@
   .md-typeset .fs-stack .md-typeset__table td { display: block; padding: .1rem 0; border: 0; }
   .fs-defaults td:nth-child(2)::before { content: "Default: "; color: var(--md-default-fg-color--light); }
 }
+
+/* The version selector: every release since 1.0.0 is in it, so the open list is as tall as the screen allows and
+   scrolls inside itself, a wheel's notch at a time (Material snaps each row, which skips rows under a mouse wheel). */
+.md-version:is(:focus-within, :hover) .md-version__list { max-height: min(24rem, 60vh); }
+.md-version__list { scroll-snap-type: none; overscroll-behavior: contain; border-radius: 10px; }
+@media screen and (max-width: 76.1875em) {
+  /* The header is the bar at the bottom here, so the list opens upwards, out of it. */
+  .md-version__list { top: auto; bottom: 100%; }
+}
+
+/* Patch notes (hooks/patch_notes.py): a release's kinds of change, out of the table of contents. */
+.md-typeset h3.fs-notes-kind { margin: 1.2em 0 .4em; font-size: .8rem; font-weight: 600; letter-spacing: .02em; }
