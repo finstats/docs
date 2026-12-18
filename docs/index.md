@@ -91,8 +91,11 @@ connections** lists every destination FinStats can reach, so it is a promise you
 
 - [The FinStats demo](https://demo.finstats.no/): FinStats in your browser, with invented people and titles.
 - [The FinUI gallery and FinUI create](https://finui.finstats.no/), and [the FinMotion site](https://finmotion.finstats.no/).
+- [The brand](https://finstats.github.io/branding/): the logos, colours and type of FinStats, FinUI, FinMotion, these
+  docs and the QA suites, with every file to download.
 - The code: [FinStats](https://github.com/finstats/finstats), [FinUI](https://github.com/finstats/finui),
-  [FinMotion](https://github.com/finstats/finmotion). Patch notes are on
+  [FinMotion](https://github.com/finstats/finmotion), and [the QA suites](https://github.com/finstats/qa) that test
+  them. Patch notes are on
   [FinStats' releases page](https://github.com/finstats/finstats/releases) and in the app's Patch notes tab.
 - Questions go to [Discussions](https://github.com/finstats/finstats/discussions); a page here that lost you is a bug,
   [report it on this repository](https://github.com/finstats/docs/issues).
