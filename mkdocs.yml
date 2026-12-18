@@ -81,6 +81,10 @@ extra:
   version:
     provider: mike
 
+# The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
+hooks:
+  - hooks/patch_notes.py
+
 plugins:
   - search
 
@@ -104,6 +108,8 @@ nav:
           - How Tautulli data is read: finstats/imports/tautulli.md
       - Settings: finstats/settings.md
       - Updating and moving: finstats/updating.md
+      # Written by hooks/patch_notes.py: an index and one page a series.
+      - Patch notes: finstats/patch-notes/index.md
       - Questions: finstats/faq.md
       - A tour of the pages: finstats/tour.md
       - Security:

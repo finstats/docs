@@ -97,6 +97,9 @@
 .md-nav__link--active, .md-nav__link:is(:focus, :hover) { color: var(--md-accent-fg-color); }
 .md-footer-meta { display: none; }
 
+/* Patch notes (hooks/patch_notes.py): a release's kinds of change, out of the table of contents. */
+.md-typeset h3.fs-notes-kind { margin: 1.2em 0 .4em; font-size: .8rem; font-weight: 600; letter-spacing: .02em; }
+
 /* The mark in the header and the mobile drawer, without its tile: one file per scheme, the other hidden.
    Material shows the drawer's logo with `.md-nav__title .md-nav__button.md-logo img`, so this must outweigh that,
    or both marks show there, stacked over the site's name. */
