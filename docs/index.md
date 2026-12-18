@@ -1,11 +1,11 @@
-# FinStats 1.2.1
+# FinStats 1.2.0
 
 <p align="center"><img src="assets/logo.svg" width="88" height="88" alt=""></p>
 
 **See what your Jellyfin server is really doing.** Who is watching, what they watch, how it streams, and your year in
 review. One tiny container. No database server. Set up in two minutes.
 
-![The FinStats dashboard: two live streams, watch-time tiles and the newest arrivals in the library](assets/screenshots/dashboard.png)
+![The FinStats dashboard: two live streams, watch-time tiles and an activity chart](assets/screenshots/dashboard.png)
 
 ## Why FinStats
 
@@ -32,12 +32,12 @@ Already using Jellystat? [Bring your history with you](finstats/imports/index.md
 ## License
 
 FinStats is free software under the
-[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.2.1/LICENSE). You may use, study, share and
+[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.2.0/LICENSE). You may use, study, share and
 change it; if you distribute a modified version, it has to stay under the same license with its source available. It
 comes with no warranty.
 
 The bundled fonts (Inter and JetBrains Mono) are under the SIL Open Font License 1.1
-([Inter](https://github.com/finstats/finstats/blob/v1.2.1/web/assets/fonts/LICENSE-Inter.txt),
-[JetBrains Mono](https://github.com/finstats/finstats/blob/v1.2.1/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
+([Inter](https://github.com/finstats/finstats/blob/v1.2.0/web/assets/fonts/LICENSE-Inter.txt),
+[JetBrains Mono](https://github.com/finstats/finstats/blob/v1.2.0/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
 
 <small>Screenshots show generated demo data: invented users, titles and artwork.</small>

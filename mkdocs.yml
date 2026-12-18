@@ -1,10 +1,10 @@
 site_name: FinStats docs
-site_url: https://finstats.no/1.2.1/
-site_description: The documentation of FinStats 1.2.1, the playback-statistics server for Jellyfin.
+site_url: https://finstats.no/1.2.0/
+site_description: The documentation of FinStats 1.2.0, the playback-statistics server for Jellyfin.
 # The corner links FinStats itself; the pages' own source stays this repository.
 repo_url: https://github.com/finstats/finstats
 repo_name: finstats/finstats
-edit_uri: https://github.com/finstats/docs/edit/1.2.1/docs/
+edit_uri: https://github.com/finstats/docs/edit/1.2.0/docs/
 copyright: FinStats is free software under the GNU General Public License v3.0.
 
 theme:
@@ -81,7 +81,7 @@ extra:
   version:
     provider: mike
   # The release these pages document: the Patch notes stop at it.
-  finstats_version: "1.2.1"
+  finstats_version: "1.2.0"
 
 # The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
 hooks:
@@ -97,7 +97,7 @@ validation:
   anchors: warn
 
 nav:
-  - FinStats 1.2.1:
+  - FinStats 1.2.0:
       - index.md
       - Get started: finstats/install.md
       - What you get: finstats/features.md
@@ -107,7 +107,7 @@ nav:
           - How Jellystat data is read: finstats/imports/jellystat.md
       - Settings: finstats/settings.md
       - Updating and moving: finstats/updating.md
-      # Written by hooks/patch_notes.py from FinStats' CHANGELOG.md, up to 1.2.1.
+      # Written by hooks/patch_notes.py from FinStats' CHANGELOG.md, up to 1.2.0.
       - Patch notes: finstats/patch-notes/index.md
       - Questions: finstats/faq.md
       - Security:
