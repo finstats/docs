@@ -178,7 +178,8 @@ def dedupe(out, folders):
 
 
 def named(out, hashes):
-    """The text files of the site holding a word whose SHA-256 is one of hashes."""
+    """The text files of the site that name an account whose SHA-256 is one of hashes as a home of finstats
+    (`<account>/finstats`, also URL-encoded). The account's name alone is no leak: an address of its own may hold it."""
     found = []
     for top, _, names in os.walk(out):
         for name in names:
@@ -186,7 +187,7 @@ def named(out, hashes):
                 continue
             path = os.path.join(top, name)
             with open(path, encoding="utf-8", errors="ignore") as f:
-                words = set(re.findall(r"[a-z0-9]+", f.read().lower()))
+                words = set(re.findall(r"([a-z0-9-]+)(?:/|%2f)finstats", f.read().lower()))
             if any(hashlib.sha256(w.encode()).hexdigest() in hashes for w in words):
                 found.append(path)
     return found
