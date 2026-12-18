@@ -13,13 +13,6 @@ directly or transcodes, and why. A status bar keeps the essentials in sight on e
 - **How much leaves the house?** Local versus remote plays and an estimate of data streamed. FinStats knows your
   household's public address, so a phone on the Wi-Fi that goes through your public name still counts as home.
 - **Do people finish what they start?** See how far viewers get before they stop.
-- **Where do people give up?** Every film and episode draws the shape of it: the share still watching at each minute,
-  so "68% stop at four minutes" reads as an opening-credits problem and a show says which episode people never come
-  back after.
-- **Where do people rewind, and when do the subtitles go on?** On the same chart: the spot several people skipped
-  back to is where the dialogue is mumbled, and subtitles going on three minutes in is a finding about that file.
-- **Which files are broken?** A title started three times that never got past thirty seconds is a bad remux or a
-  missing codec, and FinStats says which apps tried, before a family member has to tell you it doesn't work.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **Is it dubbed?** Every title shows the languages of its audio and subtitle tracks. A show says how far a dub goes
   ("English: 13 of 26 episodes"), and each episode lists its own, so you know before you start.
@@ -37,24 +30,6 @@ two places at once), FinStats raises an *impossible travel* alert with both sigh
 the speed it would have taken; the first time someone shows up in a new country is flagged too. Mark a
 VPN or a holiday as fine and it stays quiet. Addresses are looked up in a database file on your own
 machine and the map is drawn by FinStats itself, so no address or coordinate is sent anywhere.
-
-## What is coming in
-
-<img src="../../assets/screenshots/pipeline.png" alt="Pipeline page: requests from Seerr with how long each took and whether it was watched, the upcoming calendar, and the live download list" width="100%">
-
-FinStats can also watch the rest of your setup, read-only: **Sonarr**, **Radarr** and **Seerr**, several of a kind if you
-have them. Your download client needs no setup of its own: Sonarr and Radarr already talk to it, and FinStats reads what
-they know. The **Pipeline** page then answers the questions statistics alone cannot:
-
-- **Was it worth getting?** Every request with who asked, how long it took to arrive, and whether they ever watched it,
-  plus the list nobody likes to see: what arrived weeks ago and has never been played.
-- **What is coming?** A calendar of new episodes and film releases, marked with who is actually watching that show, so a
-  Friday episode of something three people follow stands out from one nobody has touched in a year.
-- **What is arriving right now?** The live queue with progress, speed and what went wrong on import, plus what came in
-  over the last week, month or year, by indexer, quality and download client.
-
-Your own requests are yours to see; other people's need a permission, and the download queue another. API keys are stored
-in FinStats' own database, are never shown again, and are never part of a backup.
 
 ## Every play, down to the pause button
 
@@ -76,22 +51,7 @@ re-attaches the old plays to the new entry.
 ## Who watches together
 When two or more people press play on the same thing at the same time, FinStats notices: which
 groups watch together, what they watch, and how many hours they have spent doing it. It shows on
-the dashboard, on each profile ("most often with"), and as a small mark on every shared play. The
-**Together** page has the whole of it: who watches with whom, hours in company against hours alone
-over time, each person's share, and the recent evenings. An evening of three counts for each of its pairs.
-
-## Use it from outside
-Everything the pages know, a script can ask. Make a key under **Settings → API keys** and send it as a header:
-
-```sh
-curl -H "Authorization: Bearer fs_…" https://finstats.example/api/stats/overview?days=30
-```
-
-A key is you: it sees what you may see and no more, dies when your access does, and is shown once. Make one
-with the *calendar* scope and your phone can subscribe to **what is coming**: every episode and film Sonarr
-and Radarr expect, as a calendar you carry with you, without that key opening anything else. And every change
-made in FinStats (a sign-in, a setting, a key, a backup, an import) is on record under **Server → Audit**,
-with who did it and from where.
+the dashboard, on each profile ("most often with"), and as a small mark on every shared play.
 
 ## Where you are in every show
 Your profile shows each series as a bar with one segment per episode: seen, started, or not yet.
@@ -102,13 +62,6 @@ and current day streak.
 
 <br clear="right">
 
-## A watchlist of your own
-Put a film or a show on your watchlist from its page (an episode's page offers its show), from Upcoming, from Recently added or from search,
-even one that is not on your server yet, straight from what Sonarr or Radarr is waiting for. Every entry
-says where it stands now: on the server, 5 of 26 episodes, requested, coming up Friday, or watched. When
-something you were waiting for arrives, FinStats can tell you. Nobody else sees your list, an administrator
-included, and nothing is written to Jellyfin, Seerr, Sonarr or Radarr.
-
 ## Your year in review
 
 <img src="../../assets/screenshots/recap.png" alt="Recap: Your 2025, replayed. The top posters fanned out beside the headline, above a waveform of the year with one bar per week" width="100%">
@@ -117,24 +70,7 @@ A personal recap for every user, in the spirit of Spotify Wrapped: hours watched
 music and genres, the actors and directors you spent the most time with, and a viewing
 personality: night owl, weekend warrior, binge watcher and more. See the whole year as a calendar
 of days, find out which weekday took the crown, and collect the records worth bragging about:
-biggest binge, longest daily streak, most rewatched title, the oldest film you watched. Since 2.0 it
-also tells you who you watched with, which shows you finished (and which you left for later), what you
-asked for through Seerr and what came of it, and how the year compares with the one before.
+biggest binge, longest daily streak, most rewatched title, the oldest film you watched.
 
-**Share it as a story.** Every chapter is also a 1080×1920 card, the shape phone stories use: save one,
-or all of them as a ZIP. A card never names anybody else: the people you watched with are named in
-the app and nowhere that leaves it. Publish your year on your public profile and anyone with the link
-sees the same cards. In December, when the year is ready, FinStats can tell you so.
-
-Each person sees only their own. Administrators can open another person's recap, and the whole server's
-year (titles and totals, nobody ranked or named); nobody else can, whatever permissions they hold.
-
-## Share it, if you want to
-
-A person can publish part of their profile at a link that opens without an account (totals and top
-titles, streaks and when they watch, the year, the last few plays), and every link comes with a card
-that chat apps show when it is pasted. It is off until an administrator allows it, each part is off
-until its owner turns it on, and nothing on it is newer than a day, so a published page never says
-who is watching right now. Devices, addresses, apps and file paths are never published, whatever is
-switched on. The link is random, and resetting it is how you take back one already sent.
-
+Each person sees only their own. Administrators can open another person's recap; nobody else can,
+whatever permissions they hold, and there is no recap of the whole server.

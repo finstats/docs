@@ -22,4 +22,3 @@ an older version, start it on an empty data folder and restore one of the backup
 Download a backup under **Settings → Backups**, set up the new FinStats, and restore the file on its
 **Settings → Backups** page (or `finstats restore <file>`). Restoring merges, so nothing is lost if the new
 instance has already been collecting. The library is read from Jellyfin again by itself.
-

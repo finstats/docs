@@ -2,8 +2,7 @@
 
 Thanks for wanting to help. FinStats is a small project with a narrow idea of itself, and this page tells you
 how to report a problem, suggest something, or send a change that is likely to be merged. Everyone taking part
-is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v2.1.2/CODE_OF_CONDUCT.md).
-
+is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v1.2.2/CODE_OF_CONDUCT.md).
 
 ## Ways to help
 
@@ -26,25 +25,20 @@ Knowing this saves you from building something that cannot be merged.
 
 - **Read-only towards Jellyfin.** FinStats never changes anything on your server and never starts a scan.
   The one write it ever makes is creating its own API key during setup.
-- **Light.** One binary, a bundled SQLite database, under 100 MB of memory. No database server, no queue, no
+- **Light.** One binary, a bundled SQLite database, about 20 MB of memory. No database server, no queue, no
   cache service. A change that needs a second container will not be merged.
 - **Private.** No telemetry, no accounts, nothing loaded from other hosts. By default the only request it makes
-  to anything but your Jellyfin is an anonymous "what is my IP" lookup, made once and switchable off; the one other, downloading
+  to anything but your Jellyfin is an anonymous "what is my IP" lookup that can be switched off; the one other, downloading
   a geolocation database for the Security map, stays off until the owner asks for it, and addresses are always looked up
-  locally. Notifications are the one thing FinStats sends rather than reads, and only to destinations the owner enters, only the
-  events ticked for each, and without addresses unless that destination asked for them. Settings → System → Outbound connections lists every
-  destination, so a new one cannot be added quietly: it shows up there. The [privacy page](privacy.md), the
+  locally. The [privacy page](privacy.md), the
   README and the [security model](security.md) state these things as promises; a change that would make one of
   those sentences untrue has to change the sentence too, and will be looked at very hard.
 - **No front-end build step.** The web UI is plain ES modules with no dependencies. Please do not add a
   framework, a bundler or a CDN.
 - **Few dependencies.** Every crate is something to audit and keep alive. Adding one needs a reason, and a
-  GPL-3.0-compatible licence. It also needs its licence recorded: run `python3 tools/make-third-party.py`
-  (after `cargo fetch`) and commit the updated `THIRD-PARTY.json` with the change. `cargo test` fails while
-  that file does not cover every package in `Cargo.lock`, and the app shows the result under
-  **Settings → System → Licences**.
-- **Personal where it matters.** The recap is one person's year; the server's year (for administrators) ranks
-  and names nobody, and no card ever names anybody else. Permissions are enforced on the server, never only in the UI.
+  GPL-3.0-compatible licence.
+- **Personal where it matters.** The recap is one person's year and there is deliberately no whole-server
+  edition; permissions are enforced on the server, never only in the UI.
 
 ## Reporting a bug
 
@@ -99,7 +93,7 @@ Rust changes need a restart. Release builds and the Docker image compile the UI 
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
 
-[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v2.1.2/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
+[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v1.2.2/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
 ## A local Docker setup
@@ -165,7 +159,7 @@ Short, because each one exists for a reason that has already cost somebody an ev
 1. **Do not run `cargo fmt`.** The code is deliberately not rustfmt-formatted; it would rewrite every file
    and bury your change. Match the style around you.
 2. **Tests pass, and you add one when you fix a bug.** `cargo test`, and
-   `for f in $(find web/assets/js -name "*.js"); do node --check "$f"; done`. `cargo clippy
+   `for f in web/assets/js/*.js web/assets/js/pages/*.js; do node --check "$f"; done`. `cargo clippy
    --all-targets` has about 20 style warnings; add no new ones. Every commit that touches Rust builds and
    passes on its own.
 3. **Look at it like a user.** UI changes: at desktop width *and* around 390 px, as an administrator *and* as
@@ -226,6 +220,6 @@ container is a channel.
 
 ## Licence
 
-FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.1.2/LICENSE) (`GPL-3.0-only`). By contributing
+FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v1.2.2/LICENSE) (`GPL-3.0-only`). By contributing
 you agree that your contribution is licensed under the same terms, and you confirm that you wrote it or
 otherwise have the right to submit it under that licence. You keep the copyright to your work.
