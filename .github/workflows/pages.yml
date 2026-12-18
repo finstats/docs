@@ -4,7 +4,10 @@
 #   push to dev     → https://finstats.no/dev/, the pages of the next version
 #   pull request    → build and check, nothing is published
 #
-# Pages takes one site at a time, so a push to either branch builds both.
+# Every older release has a branch of its own (1.0.0, ..., 2.4.1), published at https://finstats.no/X.Y.Z/. Pages
+# takes one site at a time, so a push to main or dev builds all of it with tools/build-site.py, from main's copy of
+# that script. A version branch carries no workflow: a change to one is published by the next push to main or dev, or
+# at once with Run workflow (workflow_dispatch) on main.
 name: Pages
 
 on:
@@ -27,17 +30,31 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: docs
+      # The Patch notes pages are written from FinStats' CHANGELOG.md, read at its newest release tag.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: finstats/finstats
+          path: finstats
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
           cache: pip
+          cache-dependency-path: docs/requirements.txt
       - run: pip install -r requirements.txt
+        working-directory: docs
       # The owner's rule for every fin* repository: no em-dash anywhere; the sentence is rewritten instead.
       # Text only (-I): a screenshot's bytes can spell the character without any sentence holding it.
       - name: No em-dash
+        working-directory: docs
         run: "! git grep -I -n $'\\xe2\\x80\\x94'"
       # Strict: a broken link, a missing anchor or a page left out of the nav fails the build.
       - run: mkdocs build --strict
+        working-directory: docs
+        env:
+          FINSTATS_DIR: ${{ github.workspace }}/finstats
 
   build:
     name: Build
@@ -45,53 +62,35 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     steps:
+      # main with its whole history: every version branch comes with it, as origin/X.Y.Z.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           path: main
+          fetch-depth: 0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: dev
           path: dev
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: finstats/finstats
+          path: finstats
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: main/requirements.txt
-      - name: The released site
-        working-directory: main
-        run: |
-          pip install -r requirements.txt
-          mkdocs build --strict -d "$GITHUB_WORKSPACE/_site"
+      - run: pip install -r main/requirements.txt
+      # The released pages at the root, dev's under /dev/ (banner, noindex, FinUI's and FinMotion's /dev addresses),
+      # every version branch under /X.Y.Z/ (a banner naming the newest, noindex), and versions.json, the header's list.
       # A dev that does not build fails its own push, and never holds back what is released.
-      - name: The dev branch's, under /dev/
-        continue-on-error: ${{ github.ref != 'refs/heads/dev' }}
-        working-directory: dev
-        run: |
-          set -- "$GITHUB_WORKSPACE/_dev"
-          pip install -r requirements.txt
-          sed -i 's#^site_url: .*#site_url: https://finstats.no/dev/#; s#edit/main/docs/#edit/dev/docs/#' mkdocs.yml
-          mkdocs build --strict -d "$1"
-          find "$1" -type f \( -name '*.html' -o -name '*.js' -o -name '*.sh' \) -print0 | xargs -0 sed -i -E \
-            -e 's#https://(finui|finmotion)\.finstats\.no#https://\1.finstats.no/dev#g'
-          note='<p role="note" style="margin:0;padding:8px 16px;background:\#5b3fd6;color:\#fff;font:500 14px/1.5 system-ui,sans-serif;text-align:center">The documentation as it will be: this is the dev branch, not released yet. <a style="color:inherit;text-decoration:underline" href="https://finstats.no/">The released one</a></p>'
-          find "$1" -type f -name '*.html' -print0 | xargs -0 sed -i -E \
-            -e 's#<head>#<head><meta name="robots" content="noindex">#' -e "s#(<body[^>]*>)#\1$note#"
-          mv "$1" "$GITHUB_WORKSPACE/_site/dev"
-      # The header's version selector (extra.version in mkdocs.yml) reads this list from the site's root and links each
-      # entry as <root>/../<version>/: "." is the released pages at the root, "dev" the ones under /dev/. The released
-      # entry is named after FinStats' newest release tag, or "Released" when the tags cannot be read.
-      - name: The version selector's list
-        run: |
-          released=$(git ls-remote --tags --refs https://github.com/finstats/finstats 'v*' \
-            | sed -n 's#.*refs/tags/v##p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
-          python3 - "${released:-Released}" > _site/versions.json <<'EOF'
-          import json, os, sys
-          versions = [{"version": ".", "title": sys.argv[1], "aliases": ["latest"]}]
-          if os.path.isdir("_site/dev"):
-              versions.append({"version": "dev", "title": "Dev", "aliases": []})
-          print(json.dumps(versions))
-          EOF
+      - name: The site, every version of it
+        run: >
+          python3 main/tools/build-site.py --out _site --base-url https://finstats.no/
+          --repo main --root main --dev dev --branches refs/remotes/origin/ --finstats finstats
+          ${{ github.ref != 'refs/heads/dev' && '--dev-optional' || '' }}
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
