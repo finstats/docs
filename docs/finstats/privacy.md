@@ -3,18 +3,16 @@
 FinStats holds who watched what, when and from where. This is what it does with that, and what it never does.
 
 - **Sign in with your Jellyfin account.** No new passwords, and FinStats never stores yours.
-- **Nothing is readable without an account** unless an administrator allows public profiles and a person
-  publishes one, and then only what that person switched on, a day late, never a device, address or path.
 - **You decide who sees what.** Let family and friends sign in if you like. By default they get
   their own statistics and recap and nothing else. From there you grant more, per person or for
   everyone: other people's activity, network details like IP addresses, the server pages, or
-  managing FinStats itself. No permission opens other people's recaps or watchlists.
+  managing FinStats itself. No permission opens other people's recaps.
 - **Nothing about you leaves your network.** No telemetry, no accounts, no fonts or scripts loaded
   from the internet. Posters are fetched from your own Jellyfin. The one outside request FinStats
   makes by default is a plain "what is my IP" lookup, asked **once**, so that people watching at home
   through your public address are not counted as remote, and after that never again unless you press the
   button. It carries no information about you or your server, and one switch in Settings turns it off.
-  **Settings → System → Outbound connections** lists every destination FinStats can reach and whether it is
+  **Settings → Outbound connections** lists every destination FinStats can reach and whether it is
   switched on, so the promise is one you can check rather than one you have to take. The Security map needs a geolocation database; downloading it is
   off until you ask for it, and addresses are always looked up on your own machine. Sonarr, Radarr, Seerr and torrent
   are reached at the addresses you enter, on your own network.

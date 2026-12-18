@@ -4,34 +4,7 @@
 server every time, and the Jellyfin session that check creates is ended immediately. Passwords are
 never stored or logged. FinStats then issues its own session: a random 256-bit token, stored only
 as a hash, sent as an `HttpOnly; SameSite=Lax` cookie (and `Secure` when a proxy reports HTTPS).
-A session follows the person as Jellyfin has them now, not as they were when they signed in: once
-FinStats has read Jellyfin's users (every 15 minutes, or at once from Settings), an administrator
-Jellyfin demoted is no longer one here, and somebody it disabled or deleted is signed out. One person
-keeps at most 30 sessions; the oldest is signed out at the next sign-in. Attempts are rate limited to
-10 per 5 minutes per address.
-
-**API keys.** Anyone signed in may make keys for themselves under Settings → API keys, for a script,
-a dashboard or a phone's calendar. A key is a second credential for the same person and nothing
-more: it is resolved at the one place a session is, reads that person's name, administrator flag and
-permissions live on every request, and so can never open more than its maker could at that moment:
-lose the right to sign in and every key you hold stops with it. Keys are shown once and stored
-hashed; they can be given an expiry, are revoked with one click (an administrator can revoke
-anyone's), and a request made with a key can neither make nor revoke keys, so a leaked key has no
-successors. A key travels in the `Authorization` header, with one exception, next.
-
-**Public profiles (the one read without an account).** Everything else FinStats answers needs a
-session or a key. The exception is `/u/<link>` and the API behind it, and it is closed until a Jellyfin
-administrator switches public profiles on (Settings → Public profile) and a person then publishes theirs.
-A published page is built by its own code, which starts from nothing and adds only the sections its owner
-switched on (never from the signed-in statistics with parts taken away), and it can never carry a device,
-a client or app, a play method, an IP address, a place, a file path, another person, the Jellyfin login
-name or when somebody was last seen. Every figure on it counts only plays that ended at least a day
-before, so watching a page tells a stranger nothing about who is at home now. Posters are served only for
-the titles the page shows. The link is 22 random characters; resetting it, unpublishing, an administrator
-taking it down, the owner losing the right to sign in and the server switch each close it, and all of them
-answer the same "not found" as a link that never existed. Publishing needs a session (a key cannot make
-anything public), and every publish, change, reset and take-down is in the audit log. Pages ask search
-engines not to index them; a chat app that already fetched a card may keep it for up to an hour.
+Attempts are rate limited to 10 per 5 minutes per address.
 
 **Who sees what.** Jellyfin administrators see everything. Other users can only sign in when you
 allow it, for everyone or person by person, and then start with their own statistics only: no
@@ -52,10 +25,7 @@ is read fresh each time, so taking a permission away works immediately, includin
 someone out. Only a Jellyfin administrator can change permissions: someone who may *manage*
 FinStats still cannot open sign-in to everyone, change the defaults or grant anything, so nobody
 can promote themselves. The year recap is personal: you get your own. A Jellyfin administrator can open another
-person's, and the whole server's year, which ranks and names nobody; no permission grants either to anyone
-else. The year's cards (2.0) are drawn from a copy of the year that has no field for another person, a rank
-or an app, so a card that leaves FinStats (downloaded, or shown on a published profile) can never name the
-people somebody watched with; in the app a card does not even carry its owner's login name.
+person's; no permission grants that to anyone else, and there is no whole-server recap.
 
 **Talking to Jellyfin.** During setup FinStats creates its own API key, named `finstats`, which
 you can revoke at any time under Dashboard → API Keys. It only reads: it never modifies your
@@ -67,16 +37,7 @@ but finishing it requires a Jellyfin administrator's credentials.
 
 **The web interface** loads nothing from third parties: fonts and scripts are bundled, posters are
 proxied from your own Jellyfin, and a strict Content-Security-Policy is sent with every response.
-Requests that change anything are refused when their `Origin` does not match. A request without an
-`Origin` carries either a cookie a browser attaches only to a navigation, or an API key no browser
-adds on its own.
-
-**The calendar feed** (`/api/calendar.ics`) is the one address FinStats accepts a credential in:
-a subscribed calendar can send no header. So the feed reads `?key=`, never the cookie (a link can
-not open it in a browser that happens to be signed in), and the key meant for it has the `calendar`
-scope, which opens the feed and refuses everything else. The feed itself names nobody: the question
-it asks the database carries no user name or count. Treat the address like the key it holds; revoke
-the key and the address is dead.
+Requests that change anything are refused when their `Origin` does not match.
 
 **The container** runs FinStats as an unprivileged user (1000:1000, or `PUID`:`PGID`). It starts as root for one
 step only: making the data directory belong to that user, because Docker creates a missing bind-mount folder as root.
@@ -84,18 +45,10 @@ It then drops privileges with `su-exec` and cannot get them back; FinStats itsel
 container with `--user` and even that step is skipped.
 
 **Backups** (`data/backups`, and whatever you download from **Settings → Backups**) hold the full viewing history
-with IP addresses, the permissions, the settings and the audit log. They never contain the Jellyfin address or API
-key, nor any sign-in session or API key, so a leaked backup exposes history but grants no access. Only Jellyfin administrators can list,
+with IP addresses, the permissions and the settings. They never contain the Jellyfin address or API key, nor any
+sign-in session, so a leaked backup exposes history but grants no access. Only Jellyfin administrators can list,
 download, delete or restore them, and a backup's file name is checked against the exact pattern FinStats generates
 before it touches the disk. Restoring validates the settings it brings back the same way the settings page does.
-
-**The audit log** (Server → Audit, Jellyfin administrators only) is FinStats' record of itself: every sign-in and
-failed attempt with the address it came from, every setting or permission changed and what it changed to, every
-key made, first used or revoked, every connection or destination added, changed or removed (its kind and name,
-never its address or secret), every backup made, downloaded, deleted or restored, every import and its result,
-every play deleted and every alert resolved, with who did it, from where, through which key if any, and whether it
-worked. Reads leave no trace. A row is kept a year, is written even when the action failed, and its absence can
-never stop an action. It is part of backups.
 
 **No telemetry, and two outside requests: one you can switch off, one that is off until you switch it on.** FinStats talks to your Jellyfin server and, by
 default, to a public "what is my IP" service (`checkip.amazonaws.com`, falling back to Cloudflare's `cdn-cgi/trace`, by name and by `1.1.1.1`,
@@ -108,12 +61,11 @@ connections other than to Jellyfin; `FINSTATS_PUBLIC_IP_URL` points the lookup a
 
 The second is the geolocation database behind the **Security** page. Looking an address up never leaves the machine: FinStats
 reads a city database file (`.mmdb`) in its data folder. Getting that file is the only part that can touch the network, and it
-is off by default. With a trigger on the **Geolocation database** task (Settings → Tasks), or the *Download* button, FinStats
-fetches DB-IP's free "IP to City Lite" file from `download.db-ip.com`, on each trigger only when a newer month is out: a plain `GET` of a public file with
+is off by default. With **Settings → Security → Keep the database up to date** on (or the *Download* button), FinStats fetches
+DB-IP's free "IP to City Lite" file from `download.db-ip.com`, once now and then monthly: a plain `GET` of a public file with
 `User-Agent: finstats`, carrying no address of yours, no version and no identifiers. What DB-IP necessarily learns is that
 something at your address downloaded its public file. Leave it off and put a file into `<data>/geoip/` yourself (DB-IP's, MaxMind's
-GeoLite2-City, or any other in that format; `FINSTATS_GEOIP_DB` names one elsewhere) and FinStats asks nobody. (Before 2.0.4 this
-was the switch *Keep the database up to date*; an install that had it on keeps a daily trigger.) The map is drawn
+GeoLite2-City, or any other in that format; `FINSTATS_GEOIP_DB` names one elsewhere) and FinStats asks nobody. The map is drawn
 from outlines bundled with FinStats; no map tiles or map service are involved, so no coordinate ever leaves the browser.
 
 **Notifications: the one thing FinStats sends rather than reads.** Under **Settings → Notifications** you can give FinStats somewhere to
@@ -136,7 +88,7 @@ existed, so adding one cannot replay a year of history at you.
 - **Mail is encrypted or it does not go.** `smtps://` is encrypted from the first byte; `smtp://` starts plain and must upgrade with
   STARTTLS before anything is said. There is no third setting, and no path by which your mail password is sent in the clear.
 
-**Settings → System → Outbound connections** lists both of the outside requests above, your Jellyfin, every Sonarr, Radarr or Seerr you have connected,
+**Settings → Outbound connections** lists both of the outside requests above, your Jellyfin, every Sonarr, Radarr or Seerr you have connected,
 and every notification destination: what each is for, whether it is switched on, and when it last answered or last took a message. It is built
 from what FinStats already keeps, so the list itself learns nothing; it exists so that the paragraphs above are something you can check rather
 than something you have to believe.
@@ -156,8 +108,7 @@ queues instead.
   only while a page is showing them, every minute while something is in them, and every five minutes while there is not. Every read also
   asks for a compressed answer (`Accept-Encoding: gzip, br`), which these services and Jellyfin all give.
 - **Keys and passwords** are stored in FinStats' database next to the Jellyfin key, are never sent back to the browser (the settings page only
-  learns that one is stored), never written to a log and never part of a backup. They travel in headers or request bodies, never in an
-  address (FinStats' own calendar feed is the one address that carries a key, above, and that key opens nothing else).
+  learns that one is stored), never written to a log and never part of a backup. They travel in headers or request bodies, never in an address.
 - **No redirect is followed.** A key would travel along a redirect to wherever it points, so FinStats reports a redirect as an error and asks for
   the final address instead.
 - **Certificates are verified.** A service with a self-signed certificate needs "Accept a self-signed certificate" switched on for that one

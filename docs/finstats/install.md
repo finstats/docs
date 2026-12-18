@@ -28,7 +28,7 @@ docker run -d --name finstats --restart unless-stopped \
 
 The image is published for 64-bit Intel/AMD and ARM machines (a Raspberry Pi 4 or 5 works) at
 [`ghcr.io/finstats/finstats`](https://github.com/finstats/finstats/pkgs/container/finstats). `:latest` is the newest
-release; pin a version such as `:2.0.0`, or `:2` for every 2.x update, if you prefer to choose when to upgrade. `:edge`
+release; pin a version such as `:1.0.0`, or `:1` for every 1.x update, if you prefer to choose when to upgrade. `:edge`
 follows development and may be rough.
 
 Then open **http://your-server:8080** and:
@@ -45,6 +45,6 @@ set with `PUID` and `PGID`). Set `TZ` to your own timezone so "today" and "eveni
 
 ## Next
 
-- Coming from Jellystat, Streamystats or Tautulli? [Bring your history](imports/index.md).
+- Coming from Jellystat? [Bring your history](imports/index.md).
 - Everything works out of the box; [Settings](settings.md) says what you can tune.
 - Behind a reverse proxy, set `FINSTATS_TRUST_PROXY=1` ([questions](faq.md#can-i-put-it-behind-a-reverse-proxy)).
