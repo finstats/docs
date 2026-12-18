@@ -1,10 +1,8 @@
 # Questions
 
 ## Does it slow Jellyfin down?
-No. Jellyfin tells it when something starts, over one connection that stays open, so an evening
-when nobody is watching costs no requests at all. While something is actually playing it asks one
-small question a second, which is what keeps pauses and skips exact, and it reads your library only
-after Jellyfin has finished its own scan.
+No. It asks Jellyfin one small question every few seconds and reads your library only after
+Jellyfin has finished its own scan.
 
 ## Where is my data, and how do I back it up?
 FinStats backs itself up every week into `data/backups` and keeps the newest five; download them under
