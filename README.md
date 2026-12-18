@@ -2,6 +2,10 @@
 
 # FinStats docs
 
+> **This branch is the documentation of FinStats 2.3.1**, as it was when that release came out, published at
+> [finstats.no/2.3.1](https://finstats.no/2.3.1/) by `main`'s workflow. It changes only to put something right; what comes
+> next is written on `main` and `dev`.
+
 The documentation for [FinStats](https://github.com/finstats/finstats), [FinUI](https://github.com/finstats/finui) and
 [FinMotion](https://github.com/finstats/finmotion), published at **[finstats.no](https://finstats.no/)**.
 
