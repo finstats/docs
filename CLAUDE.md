@@ -65,7 +65,9 @@ hand**: run the script after a change to FinUI or FinMotion and commit what it w
   a local branch named like FinStats' own (`dev-2.5.0`), are pushed as `dev` and are merged with the release. `dev` is
   published too, at finstats.no/dev/: marked as not released, kept out of search engines, and with FinUI's and FinMotion's
   addresses pointing at their own `/dev/`. Pages takes one site at a time, so the workflow is the same file on both branches
-  and builds both on every push; FinUI and FinMotion do it the same way.
+  and builds both on every push; FinUI and FinMotion do it the same way. The header's version selector switches between
+  the two on the same page: it is Material's own (`extra.version` in `mkdocs.yml`, the same on both branches, no `mike`),
+  and reads the `versions.json` the workflow writes at the site's root, so it is absent under `mkdocs serve`.
 - **`docs/finstats/api.md` is the HTTP contract the FinStats UI is written against**: an endpoint and its entry change
   together. FinStats' local QA reads it from here (`../docs/docs/finstats/api.md`) and fails on a route it does not list.
 - **The privacy and security promises are promises.** `finstats/privacy.md`, `finstats/security.md` and the sentences on
