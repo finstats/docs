@@ -95,14 +95,14 @@
 
 /*
  * Phones: a tap anywhere on the bar's empty space or title opens the menu, not only the small button. The bar's own
- * controls (search, the theme switch, the repository, the buttons) keep what they do.
+ * controls (search, the theme switch, the repository, the version choice, the buttons) keep what they do.
  */
 (function () {
   var bp = window.matchMedia("(max-width: 76.1875em)");
   document.addEventListener("click", function (e) {
     if (!bp.matches) return;
     if (!(e.target.closest && e.target.closest(".md-header"))) return;
-    if (e.target.closest('a, button, input, label, .md-search, [data-md-component="palette"], .md-header__source, .md-tabs')) return;
+    if (e.target.closest('a, button, input, label, .md-search, .md-version, [data-md-component="palette"], .md-header__source, .md-tabs')) return;
     var d = document.getElementById("__drawer");
     if (d) d.checked = !d.checked;
   });

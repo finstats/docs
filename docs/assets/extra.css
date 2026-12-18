@@ -191,6 +191,8 @@
   .md-container { padding-bottom: 2.4rem; }
   .md-top { margin-top: 0; }
   .md-header__title { cursor: pointer; }
+  /* The choice between the released pages and dev's opens upwards, out of the bar. */
+  .md-version__list { top: auto; bottom: 100%; }
 
   .md-typeset { font-size: .9rem; line-height: 1.7; }
   .md-typeset .fs-index li { font-size: .8rem; }
