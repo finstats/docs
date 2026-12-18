@@ -2,7 +2,7 @@
 
 Thanks for wanting to help. FinStats is a small project with a narrow idea of itself, and this page tells you
 how to report a problem, suggest something, or send a change that is likely to be merged. Everyone taking part
-is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/main/CODE_OF_CONDUCT.md).
+is expected to follow the [code of conduct](https://github.com/finstats/finstats/blob/v2.1.2/CODE_OF_CONDUCT.md).
 
 
 ## Ways to help
@@ -11,7 +11,7 @@ You do not have to write Rust. Useful contributions, roughly in order of how oft
 
 - **A good bug report.** Especially from setups unlike the maintainer's: another Jellyfin version, ARM
   hardware, a reverse proxy, rootless Docker, a NAS, a big library, unusual clients.
-- **Telling us where the docs lost you.** If these pages or the README made you guess, that is a bug in them: [open an issue on the docs](https://github.com/finstats/docs/issues).
+- **Telling us where the docs lost you.** If the README made you guess, that is a bug in the README.
 - **A fix** for something in the [issue list](https://github.com/finstats/finstats/issues).
 - **A feature**, after talking about it first (see below).
 - **Answering a question** in [Discussions](https://github.com/finstats/finstats/discussions), or showing how you
@@ -99,7 +99,7 @@ Rust changes need a restart. Release builds and the Docker image compile the UI 
 they need a rebuild. To start over, stop FinStats and delete the data directory. `RUST_LOG=finstats=debug`
 shows what the collector and the syncs are doing.
 
-[`CLAUDE.md`](https://github.com/finstats/finstats/blob/main/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
+[`CLAUDE.md`](https://github.com/finstats/finstats/blob/v2.1.2/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
 ## A local Docker setup
@@ -182,9 +182,7 @@ Short, because each one exists for a reason that has already cost somebody an ev
 7. **Text reaches the page through `h()` or `textContent`**, never `innerHTML`. No inline styles in markup
    (the Content-Security-Policy forbids them). New tables go through `tables.js`. Reuse the existing
    controls before inventing one.
-8. **An endpoint and its [HTTP API](api.md) page change together.** The page lives in
-   [the docs repository](https://github.com/finstats/docs) (`docs/finstats/api.md`): open a pull request there beside
-   the one here, and link the two.
+8. **An endpoint and the [HTTP API](api.md) page (`docs/api.md` in the repository) change together.**
 9. **Invented data only.** Code, tests, docs, screenshots and commit messages never contain anything from a
    real server. Use "alice", "Big Buck Bunny", `Europe/London`, `192.168.1.10`, and the documentation ranges
    (`203.0.113.0/24`, `198.51.100.0/24`) for public addresses. This repository is public and its history is
@@ -192,9 +190,6 @@ Short, because each one exists for a reason that has already cost somebody an ev
 10. **Leave `CHANGELOG.md` and the version in `Cargo.toml` alone.** A test ties the two together, and the
     changelog is the in-app Patch notes, written at release time. Say in your pull request what a user will
     notice, in one or two plain sentences; that becomes the patch note.
-11. **Documentation lives in [its own repository](https://github.com/finstats/docs)**, published as this site.
-    A change that a page here describes comes with a pull request there; FinStats itself keeps only its README, this
-    project's short `CONTRIBUTING.md` and `SECURITY.md`, and the patch notes.
 
 ## Commit messages
 
@@ -231,6 +226,6 @@ container is a channel.
 
 ## Licence
 
-FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/main/LICENSE) (`GPL-3.0-only`). By contributing
+FinStats is licensed under the [GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.1.2/LICENSE) (`GPL-3.0-only`). By contributing
 you agree that your contribution is licensed under the same terms, and you confirm that you wrote it or
 otherwise have the right to submit it under that licence. You keep the copyright to your work.

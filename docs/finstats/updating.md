@@ -10,7 +10,8 @@ docker rm -f finstats
 
 See [Get started](install.md) for that command. Your data lives in the `data` folder and upgrades itself on start-up; FinStats also keeps its own weekly
 backups there. After an update, the **Patch notes** tab shows a dot until you have read what changed. The same
-notes are on the [releases page](https://github.com/finstats/finstats/releases) and in [CHANGELOG.md](https://github.com/finstats/finstats/blob/main/CHANGELOG.md).
+notes are on the [releases page](https://github.com/finstats/finstats/releases) and in [CHANGELOG.md](https://github.com/finstats/finstats/blob/main/CHANGELOG.md); here they are under
+[Patch notes](patch-notes/index.md).
 
 Updates only go forward. The database remembers the newest version that has opened it, and an older FinStats
 refuses to start on it rather than risk your history; the message says how to get going again. To really go back to

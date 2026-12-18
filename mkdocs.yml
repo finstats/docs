@@ -1,17 +1,22 @@
 site_name: FinStats docs
-site_url: https://finstats.no/2.2.0/
-site_description: Documentation for FinStats, the playback-statistics server for Jellyfin, and for FinUI and FinMotion.
+site_url: https://finstats.no/2.1.2/
+site_description: The documentation of FinStats 2.1.2, the playback-statistics server for Jellyfin.
+# The corner links FinStats itself; the pages' own source stays this repository.
 repo_url: https://github.com/finstats/finstats
 repo_name: finstats/finstats
-edit_uri: https://github.com/finstats/docs/edit/2.2.0/docs/
-copyright: FinStats, FinUI and FinMotion are free software under the GNU General Public License v3.0.
+edit_uri: https://github.com/finstats/docs/edit/2.1.2/docs/
+copyright: FinStats is free software under the GNU General Public License v3.0.
 
 theme:
   name: material
   # Nothing is loaded from another host: the fonts are bundled (assets/fonts), as FinStats bundles its own.
   font: false
-  logo: assets/logo.svg
+  # The header draws the bare mark (overrides/partials/logo.html); the favicon keeps the rounded tile.
+  custom_dir: overrides
+  logo: assets/mark-light.svg
   favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -29,16 +34,25 @@ theme:
         name: Light
   features:
     - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.instant
+    - navigation.instant.progress
     - navigation.sections
     - navigation.top
     - navigation.indexes
     - navigation.footer
+    - search.suggest
     - search.highlight
+    - content.tabs.link
     - content.code.copy
     - toc.follow
 
 extra_css:
   - assets/extra.css
+
+# Phones: a drag closes the menu sheet, and a tap on the bar opens it.
+extra_javascript:
+  - javascripts/sheet-drag.js
 
 markdown_extensions:
   - admonition
@@ -54,6 +68,24 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.highlight
   - pymdownx.inlinehilite
+  - pymdownx.keys
+  # The cards' icons: Material's own SVGs, written into the page, so nothing is fetched from elsewhere.
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+# The header's choice between the released pages and the dev branch's: Material's own version selector, with no mike.
+# It reads versions.json from the site's root, which the Pages workflow writes, and goes to the same page in the other
+# version when it has one. Without that file (mkdocs serve, a pull request) the header shows no choice.
+extra:
+  version:
+    provider: mike
+  # The release these pages document: the Patch notes stop at it.
+  finstats_version: "2.1.2"
+
+# The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
+hooks:
+  - hooks/patch_notes.py
 
 plugins:
   - search
@@ -65,9 +97,8 @@ validation:
   anchors: warn
 
 nav:
-  - Home: index.md
-  - FinStats:
-      - finstats/index.md
+  - FinStats 2.1.2:
+      - index.md
       - Get started: finstats/install.md
       - What you get: finstats/features.md
       - Privacy: finstats/privacy.md
@@ -78,32 +109,11 @@ nav:
           - How Tautulli data is read: finstats/imports/tautulli.md
       - Settings: finstats/settings.md
       - Updating and moving: finstats/updating.md
+      # Written by hooks/patch_notes.py from FinStats' CHANGELOG.md, up to 2.1.2.
+      - Patch notes: finstats/patch-notes/index.md
       - Questions: finstats/faq.md
-      - A tour of the pages: finstats/tour.md
       - Security:
           - Security model: finstats/security.md
           - Reporting a vulnerability: finstats/reporting-security.md
       - HTTP API: finstats/api.md
       - Contributing: finstats/contributing.md
-  - FinUI:
-      - finui/index.md
-      - Make it yours: finui/create.md
-      - Using it: finui/using.md
-      - Icons that move: finui/icons.md
-      - Blocks: finui/blocks.md
-  - FinMotion:
-      - finmotion/index.md
-      - Install: finmotion/install.md
-      - Four springs: finmotion/springs.md
-      - Where things are: finmotion/layout.md
-
-# The header's version selector (it reads versions.json at the site's root), and the release these pages document:
-# the Patch notes stop at it.
-extra:
-  version:
-    provider: mike
-  finstats_version: "2.2.0"
-
-# The Patch notes pages, written at build time from FinStats' CHANGELOG.md (../finstats, or FINSTATS_DIR).
-hooks:
-  - hooks/patch_notes.py

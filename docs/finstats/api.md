@@ -106,7 +106,7 @@ Sorted by `watch_s` desc unless `&sort=plays`.
 
 ## Activity
 
-`GET /api/activity?page=1&per_page=50&q=&method=&type=&item_id=&series_id=&source=&deleted=` (+ common filters)
+`GET /api/activity?page=1&per_page=50&q=&method=&type=&item_id=&series_id=&source=` (+ common filters)
 
 `method`, `type` and `source` each take several comma-separated values: `type=Movie,Episode` is films
 and episodes and no music. `type` also takes `Other`, which is anything that is not `Movie`,
@@ -116,14 +116,8 @@ so an unknown tracker means all of them. `sources` in the answer lists which of 
 in that order. They are scoped to whose plays they may see, and deliberately *not* narrowed by the window or
 the other filters, so a filter built from it does not appear and disappear as the days change. The UI
 offers the filter only when there is more than one to choose between.
-
-`deleted=1` lists the trash instead (2.2.0): the plays a manager deleted in the last 30 days, scoped and filtered
-exactly like the list itself (without `see_everyone`, one's own), newest deletion first, each row with `deleted_at` and
-`purge_at` (when it goes for good). The normal answer carries `in_trash` (how many of the plays this list would show are
-in the trash) for `manage` only; a play in the trash is out of every other answer (totals, charts, titles, people,
-recap, public profiles) until it comes back.
 ```jsonc
-{"total": 2918, "page": 1, "per_page": 50, "sources": ["live", "jellystat"], "in_trash": 0, "rows": [Play]}
+{"total": 2918, "page": 1, "per_page": 50, "sources": ["live", "jellystat"], "rows": [Play]}
 
 Play = {
   "id": 123, "source": "live" | "jellystat" | "streamystats", "active": false,
@@ -142,11 +136,7 @@ Play = {
 `GET /api/activity/{id}` → `Play` plus
 `{"device_id", "bitrate", "video_codec", "width", "height", "video_range", "bit_depth", "audio_codec", "audio_channels", "audio_language", "subtitle_codec", "subtitle_language", "transcode": {…same as Session.transcode, plus "bitrate","width","height","audio_channels"} | null}`
 
-🔒 `PUT /api/activity/{id}` `{"deleted": true | false}` → `{"ok": true, "id": 123, "deleted": true, "deleted_at": 0|null, "purge_at": 0|null}`
-(`manage`). Moves a finished play into the trash, or back out of it; it is removed for good 30 days after it was
-deleted (`purge_at`), with its timeline. Asking for the state it is already in changes nothing and answers it (a second
-delete keeps the first `deleted_at`). `404` for no such play, a play still running, or (to restore) one that is not in
-the trash. Whoever watched with it is grouped again without it, and with it once it is back. `DELETE` answers `405`.
+🔒 `DELETE /api/activity/{id}` → `{ok: true}`
 
 ## Users
 
@@ -422,23 +412,6 @@ The collector now keeps a timeline per live play and counts interruptions.
 // LibItem   = {"id","name","type","year","size_bytes","date_created","image_item_id"}
 ```
 
-## `GET /api/libraries/{id}/titles?type=&q=&sort=&dir=&page=`: everything in a library
-
-Every film, show, album, music video, video, book or audiobook in one library, sixty a page, not only what arrived
-lately. Episodes, seasons and tracks belong to one of these and are not titles of their own here. The library is the
-same for everyone, so this is open to anyone signed in and says nothing about plays.
-
-```jsonc
-{ "total": 1246, "page": 1, "page_size": 60,
-  "types": [ {"type": "Movie", "count": 1240}, {"type": "Video", "count": 6} ],   // what the library holds, whatever the filter
-  "items": [ {"id", "name", "type", "year", "date_created", "has_image", "image_item_id", "runtime_s", "album_artist",
-              "size_bytes",          // a show's is its episodes' files
-              "episodes"} ] }        // a show's episodes that are files, specials left out; null for anything else
-```
-
-`type` narrows to one kind, `q` keeps the titles whose name has every word typed. `sort` is `name` (default, case
-ignored), `year`, `added` or `size`; anything else is by name.
-
 ## `GET /api/server` 🔒: the Jellyfin server itself
 
 ```jsonc
@@ -543,7 +516,7 @@ What each one gates, server-side:
 | `see_everyone` | `user_id` filters are honoured, `/api/users` and `/api/users/{id}` for anyone, all sessions in `/api/now-playing`, users in `/api/search`, everyone in `watchers` / `played_by`, the lists in `/api/stats/files`. |
 | `see_network` | `remote_ip`, `device_id`, `is_local` in plays and sessions; `ips` on user pages; `network` in insights; IP search in `/api/activity?q=`. Otherwise `null` / `[]`. |
 | `see_server` | `/api/server`, `/api/events`, `failed_logins` in insights, `item.path`. Otherwise `403` / `[]` / `null`. |
-| `manage` | `/api/settings`, `/api/tasks*`, `/api/import/*`, `PUT /api/activity/{id}`, `in_trash` in `/api/activity`. Otherwise `403` / `null`. |
+| `manage` | `/api/settings`, `/api/tasks*`, `/api/import/*`, `DELETE /api/activity/{id}`. Otherwise `403`. |
 | *Jellyfin administrator* | Not a permission but the account flag: `/api/audit`, everyone's keys in `/api/keys` (and revoking them), `/api/permissions*`, backups, connections. |
 
 `/api/recap` is never widened: it is always the caller's own. `PUT /api/settings` rejects `allow_user_login` and
@@ -739,10 +712,10 @@ can bring permissions back. `{name}` must look exactly like `finstats-backup-YYY
 
 | | |
 |---|---|
-| `GET /api/backups` | `{"backups": [{"name","size_bytes","created_at"}], "deleted": [{"name","size_bytes","created_at","deleted_at","purge_at"}], "scheduled": true, "keep": 5, "next_at": 0\|null}`, newest first; `deleted` is the trash, newest deletion first, and never counts toward `keep`. `scheduled` and `next_at` come from the `backup` task's triggers (2.0.4; `every_d` is gone). |
+| `GET /api/backups` | `{"backups": [{"name","size_bytes","created_at"}], "scheduled": true, "keep": 5, "next_at": 0\|null}`, newest first. `scheduled` and `next_at` come from the `backup` task's triggers (2.0.4; `every_d` is gone). |
 | `POST /api/backups` | Start writing one now. `202`; progress is task `backup` in `/api/tasks`. `409` while one is running. |
 | `GET /api/backups/{name}` | The file (`application/gzip`, `Content-Disposition: attachment`), streamed. |
-| `PUT /api/backups/{name}` | `{"deleted": true\|false}` → `{"ok": true, "name", "deleted", "deleted_at": 0\|null, "purge_at": 0\|null}`. Moves the file into the trash (`<data>/backups/deleted/`) or back; it is removed for good at `purge_at`, 30 days on. A file in the trash cannot be downloaded or restored from (`404`). `404` when there is no such file where it is asked to move from, `409` when restoring it would replace a backup that has taken its name since. `DELETE` answers `405`. Backups older than `keep` are still removed for good, not moved to the trash. |
+| `DELETE /api/backups/{name}` | Remove it. |
 | `POST /api/backups/{name}/restore?settings=true` | Restore a stored backup. `202`; task `restore`. |
 | `POST /api/backups/restore?settings=true` | The same from an uploaded file: raw request body, no size limit. |
 
@@ -1277,7 +1250,7 @@ unchanged after that; it runs to about half a megabyte of licence text (≈ 55 K
 appears once in `notices` and every component points at the ones it carries. Nothing is retyped from memory: each text
 is a licence file as its own project wrote it, read out of the crate sources by `tools/make-third-party.py` and
 compiled in as `THIRD-PARTY.json`. `kind` separates the three halves: `app` is FinStats itself under the GPL, `bundled`
-is what is shipped or read but is not a crate (the fonts, the map outlines, the city database), and `crate` is the
+is what is shipped or read but is not a crate (the two fonts, the map outlines, the city database), and `crate` is the
 generated dependency list. A component with an empty `notices` has no licence file to show; its SPDX `license` is then
 all there is to say.
 
@@ -1459,9 +1432,8 @@ right to sign in), `sign_out`, `setup_completed`, `key_created`, `key_revoked`, 
 `setting_changed` (only the keys that changed, with `from` and `to`; settings hold no secret), `permissions_changed`,
 `service_added|changed|removed` (kind and name, never the address or key), `target_added|changed|removed` (name,
 channel, whose), `backup_made` (no actor when the schedule wrote it) / `backup_restored` / `backup_deleted` /
-`backup_downloaded` / `backup_undeleted`, `task_run`, `import_started` / `import_finished` (plays imported and skipped, or the error),
-`play_deleted` / `play_undeleted` (title, person, start), `trash_purged` (no actor; how many plays and backups went,
-nothing else), `alert_resolved` / `alert_reopened`. A row is kept a year, is written even when the action it records
+`backup_downloaded`, `task_run`, `import_started` / `import_finished` (plays imported and skipped, or the error),
+`play_deleted`, `alert_resolved` / `alert_reopened`. A row is kept a year, is written even when the action it records
 failed (`outcome: "failed"`), and never fails the action for not being written. The `audit` table is part of
 backups; `api_keys` is not.
 
@@ -1616,86 +1588,3 @@ It is **only ever somebody's own**: it goes to that person's own destinations an
 and an administrator's included, and it is left out of `GET /api/notifications/history` for everyone but that person.
 It is ticked on no destination until its owner ticks it. The catalogue in `GET /api/notifications` marks such kinds
 `own_only: true`; the page offers them only to a destination of one's own.
-
-## Library health 🔒 *see server details*
-
-What is wrong with a file only shows beside its neighbours. FinStats works the findings out after every library read
-and every look for metadata changes, never on a request, and only reports: nothing here changes anything in Jellyfin.
-Nothing in an answer is about plays or people; the one name is who dismissed a finding.
-
-`GET /api/library/health?library_id=` →
-
-```jsonc
-{
-  "computed_at": 1767225600,        // null until the first library read of 2.2.0 has worked them out
-  "total": 12,                      // to look at, dismissed ones left out
-  "wasted_bytes": 3000000000,       // what copies of the same thing spend twice, dismissed ones left out
-  "kinds": [ {"kind": "gap", "count": 3, "dismissed": 1, "wasted_bytes": 0} ],  // every kind, in the order below
-  "libraries": [ {"id": "…", "name": "Shows", "count": 7} ]   // every library with something to look at, whatever library_id says
-}
-```
-
-`GET /api/library/health/findings?kind=&library_id=&dismissed=&sort=&dir=&page=` → one page of 25:
-`{"total", "page", "page_size", "items": [Finding]}`. `dismissed=1` lists the ones set aside instead of the ones to look at.
-`sort` is `title` (default), `wasted`, `found` or `kind`; anything else is the default order.
-
-```jsonc
-// Finding
-{
-  "key": "gap:{series id}:1",       // kind and subjects: the same at every recompute
-  "kind": "gap", "item_id": "…",    // where a click leads: the film, the show, or the episode
-  "title": "Low Orbit", "year": 2020, "image_item_id": "…", "removed": false,
-  "libraries": [{"id": "…", "name": "Shows"}],
-  "evidence": { … },                // by kind, below
-  "wasted_bytes": null,             // copies only
-  "found_at": 1767225600,           // first found; a rescan keeps it
-  "dismissed": false, "note": null, "dismissed_at": null, "dismissed_by": null,
-  "jellyfin_link": "https://jellyfin.example.com/web/#/details?id=…"
-}
-```
-
-| `kind` | `evidence` |
-|---|---|
-| `gap` | `{season, from, to, files, missing: [[4, 5], [8, 8]]}`: episode numbers missing between a season's lowest and highest file. A file of several episodes counts whole; season 0 and episodes without a number are left out, and nothing is said about the end of a season. |
-| `season_drift` | `{differs: ["resolution", "range", "codec"], seasons: [{season, episodes, resolution, range, codec}]}`: each season's usual look; one finding per show. |
-| `episode_drift` | `{season, episode, differs, resolution?, season_resolution?, range?, season_range?}`: a file unlike its own season (a season of at least 4 files, 75% of them alike). Codec mixes inside a season are not findings. |
-| `copies` | a film: `{files: [File], resolutions}`; a show: `{episodes, examples: [{season, episode, files: [File]}]}` (at most 20): the same thing twice in one resolution class. `wasted_bytes` is everything but the largest copy. |
-| `versions` | a film: `{files: [File], resolutions: ["4K", "1080p"]}`; a show: `{episodes, resolutions}`: copies in different classes, often deliberate; never counted as waste. |
-| `thin` | a film: `{resolution, codec, bitrate_bps, threshold_bps}`; a season: `{season, files, of, lowest_bps, highest_bps, episodes: [{id, episode, resolution, codec, bitrate_bps, threshold_bps}]}`. Only the first version of an item is stored, so an item with several is judged by its first. |
-| `dub` | `{language, full: [1, 2], none: [3], partial: [{season, episodes, of}]}`: an audio language that covers some seasons fully and others not at all. |
-| `unidentified` | `{type, year, path}`: a film or show with no provider id at all. |
-
-`File` = `{id, library_id, resolution, codec, size_bytes, path, season, episode}`. Resolution classes are `4K`, `1080p`,
-`720p` and `SD`, by width (a cropped 1920×800 is 1080p) or height (a pillarboxed 1440×1080 is too). Copies follow the
-rule the watchlist and Pipeline use: films or shows of one type that share a TMDB, TVDB or IMDb id, unless the ids
-among them lead to different titles; a show's episodes are copies through it, by season and episode number.
-
-`POST /api/library/health/dismiss` with `{"key", "note"}` → `{"ok": true}`; `404` when there is no such finding, `400`
-for a note over 500 characters. `POST /api/library/health/undismiss` with `{"key"}` → `{"ok": true}`; `404` when it was
-not dismissed. Both need *manage FinStats* **and** *see server details*. A dismissal holds while the values behind the
-finding do: a replaced file or a re-encoded season brings it back if it is still true. Recorded in the audit log as
-`finding_dismissed` and `finding_undismissed`. Dismissals travel with a backup and a restore keeps one this database
-already has; the findings themselves are worked out again and are not in a backup.
-
-# v2.2: Appearance
-
-How FinStats looks is each person's own: a FinUI preset's code as FinUI create makes it
-(`https://finui.finstats.no/create/`), one letter or digit per choice, such as `0101`.
-
-`GET /api/me/appearance` → `{"finui_preset": "0101"}` (`""`: FinUI as it ships). `PUT /api/me/appearance` with
-`{"finui_preset"}` sets the caller's and nobody else's, and answers the same shape; `""` takes it back; `400` for a code that
-names no option. Anyone signed in; recorded in the audit log as `appearance_changed`. It travels in a backup, and a restore
-keeps a choice this install already has for the same person.
-
-`GET /assets/finui.css` (no sign-in needed, as before) answers in the look of whoever's session cookie asks: FinUI's
-stylesheet, then the preset's tokens (FinUI's own generated file of each chosen option,
-`/assets/finui/p/{axis}/{option}.css`, in axis order, after a comment naming the code) with an ETag of its own and
-`Cache-Control: private, no-cache`, `Vary: Cookie`. Signed out, or nothing chosen: FinUI as it ships. The choices and their
-names are `/assets/finui/create/presets.json`, FinUI's file.
-
-## A title's page in Jellyfin, from anywhere
-
-`/api/auth/me` gains `user.jellyfin_details`: a title's page in Jellyfin is this followed by its id.
-It reads like `"https://jellyfin.example.com/web/#/details?id="` and comes from the address an administrator set for "Open in Jellyfin", else the one
-FinStats connects to; `null` before Jellyfin is set up. The context menu offers "Open in Jellyfin" on any link to a title
-with it, where the answer that drew the link had no `jellyfin_link` to give.
