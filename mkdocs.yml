@@ -74,6 +74,13 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
+# The header's choice between the released pages and the dev branch's: Material's own version selector, with no mike.
+# It reads versions.json from the site's root, which the Pages workflow writes, and goes to the same page in the other
+# version when it has one. Without that file (mkdocs serve, a pull request) the header shows no choice.
+extra:
+  version:
+    provider: mike
+
 plugins:
   - search
 
