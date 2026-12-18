@@ -12,9 +12,6 @@ directly or transcodes, and why. A status bar keeps the essentials in sight on e
 - **Which apps cause transcoding?** Every client, split by direct play, remux and transcode, with the reasons Jellyfin reports.
 - **How much leaves the house?** Local versus remote plays and an estimate of data streamed. FinStats knows your
   household's public address, so a phone on the Wi-Fi that goes through your public name still counts as home.
-- **Is that really them?** The **Security** page puts every play and sign-in on a world map, shows failed sign-ins from
-  outside, and raises an alert for *impossible travel* (home at eight, another continent twenty minutes later, or two
-  places at once) and for the first time someone shows up in a new country. Mark a VPN or a holiday as fine and it stays quiet.
 - **Do people finish what they start?** See how far viewers get before they stop.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **What is my library made of?** Resolutions, codecs, HDR, size per decade, what was added when,

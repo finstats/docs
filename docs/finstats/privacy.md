@@ -9,10 +9,9 @@ FinStats holds who watched what, when and from where. This is what it does with 
   managing FinStats itself. No permission opens other people's recaps.
 - **Nothing about you leaves your network.** No telemetry, no accounts, no fonts or scripts loaded
   from the internet. Posters are fetched from your own Jellyfin. The one outside request FinStats
-  makes by default is a plain "what is my IP" lookup, so that people watching at home through your public
+  makes is a plain "what is my IP" lookup, so that people watching at home through your public
   address are not counted as remote. It carries no information about you or your server, and one
-  switch in Settings turns it off. The Security map needs a geolocation database; downloading it is
-  off until you ask for it, and addresses are always looked up on your own machine.
+  switch in Settings turns it off.
 - **Read-only.** FinStats never changes anything on your Jellyfin server and never starts a library scan.
 
 How FinStats protects these things in practice is the [security model](security.md).
