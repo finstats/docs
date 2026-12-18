@@ -107,6 +107,27 @@ shows what the collector and the syncs are doing.
 [`CLAUDE.md`](https://github.com/finstats/finstats/blob/main/CLAUDE.md) explains how the code is organised and why; the [HTTP API](api.md) is the
 HTTP contract.
 
+## The QA suite
+
+Beside the unit tests, FinStats has a release gate in [its own repository](https://github.com/finstats/qa), shared with
+FinUI and FinMotion: one folder per project. It starts throwaway instances on invented data, against pretend Jellyfin,
+Sonarr, Radarr and Seerr servers, and checks every endpoint, every permission, every page in a real browser at desktop
+and phone width, the live socket, wrong data from Jellyfin, an update from the published release and the image as a
+stranger runs it. Clone it beside FinStats and link it in:
+
+```sh
+cd ..                                            # from finstats: the QA repository goes beside it, not inside
+git clone https://github.com/finstats/qa.git
+qa/link.sh                                       # finstats/qa -> ../qa/finstats
+npm --prefix qa/finstats install
+cd finstats && qa/run.sh                         # the everyday gate; qa/run.sh api, qa/run.sh browser and so on for one stage
+```
+
+It needs a Chromium-family browser (`QA_BROWSER=/path` if it is not found), `sqlite3`, and Docker for the image stage.
+The FinUI and FinMotion stages want those repositories beside FinStats too. CI runs the same gate on every push and
+pull request, as a job that may fail: a new feature often lands here before its checks land there. A change that
+something only a browser or a running server can show comes with its check in a pull request to the QA repository.
+
 ## A local Docker setup
 
 FinStats only reads from Jellyfin (unless you run Fetch missing portraits), so developing against your real server is safe. A throwaway one is still
@@ -430,6 +451,8 @@ Short, because each one exists for a reason that has already cost somebody an ev
 11. **Documentation lives in [its own repository](https://github.com/finstats/docs)**, published as this site.
     A change that a page here describes comes with a pull request there; FinStats itself keeps only its README, this
     project's short `CONTRIBUTING.md` and `SECURITY.md`, and the patch notes.
+12. **A check for what only a running FinStats shows goes in [the QA repository](https://github.com/finstats/qa)**,
+    in its `finstats/` folder, with the same invented data. Link the two pull requests.
 
 ## Commit messages
 
