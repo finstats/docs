@@ -8,7 +8,7 @@ FinStats holds who watched what, when and from where. This is what it does with 
 - **You decide who sees what.** Let family and friends sign in if you like. By default they get
   their own statistics and recap and nothing else. From there you grant more, per person or for
   everyone: other people's activity, network details like IP addresses, the server pages, or
-  managing FinStats itself. No permission opens other people's recaps or watchlists.
+  managing FinStats itself. No permission opens other people's recaps.
 - **Nothing about you leaves your network.** No telemetry, no accounts, no fonts or scripts loaded
   from the internet. Posters are fetched from your own Jellyfin. The one outside request FinStats
   makes by default is a plain "what is my IP" lookup, asked **once**, so that people watching at home

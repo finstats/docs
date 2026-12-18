@@ -102,13 +102,6 @@ and current day streak.
 
 <br clear="right">
 
-## A watchlist of your own
-Put a film or a show on your watchlist from its page, from Upcoming, from Recently added or from search,
-even one that is not on your server yet, straight from what Sonarr or Radarr is waiting for. Every entry
-says where it stands now: on the server, 5 of 26 episodes, requested, coming up Friday, or watched. When
-something you were waiting for arrives, FinStats can tell you. Nobody else sees your list, an administrator
-included, and nothing is written to Jellyfin, Seerr, Sonarr or Radarr.
-
 ## Your year in review
 
 <img src="../../assets/screenshots/recap.png" alt="Recap: Your 2025, replayed. The top posters fanned out beside the headline, above a waveform of the year with one bar per week" width="100%">

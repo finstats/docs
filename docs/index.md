@@ -1,4 +1,4 @@
-# FinStats 2.1.0
+# FinStats 2.0.4
 
 <p align="center"><img src="assets/logo.svg" width="88" height="88" alt=""></p>
 
@@ -39,12 +39,12 @@ Already using Jellystat or Streamystats? [Bring your history with you](finstats/
 ## License
 
 FinStats is free software under the
-[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.1.0/LICENSE). You may use, study, share and
+[GNU General Public License v3.0](https://github.com/finstats/finstats/blob/v2.0.4/LICENSE). You may use, study, share and
 change it; if you distribute a modified version, it has to stay under the same license with its source available. It
 comes with no warranty.
 
 The bundled fonts (Inter and JetBrains Mono) are under the SIL Open Font License 1.1
-([Inter](https://github.com/finstats/finstats/blob/v2.1.0/web/assets/fonts/LICENSE-Inter.txt),
-[JetBrains Mono](https://github.com/finstats/finstats/blob/v2.1.0/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
+([Inter](https://github.com/finstats/finstats/blob/v2.0.4/web/assets/fonts/LICENSE-Inter.txt),
+[JetBrains Mono](https://github.com/finstats/finstats/blob/v2.0.4/web/assets/fonts/LICENSE-JetBrainsMono.txt)).
 
 <small>Screenshots show generated demo data: invented users, titles and artwork.</small>

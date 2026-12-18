@@ -671,11 +671,10 @@ can bring permissions back. `{name}` must look exactly like `finstats-backup-YYY
 
 **The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 1, "app_version", "created_at", "server_name", "counts": {table: rows}}`.
 Every other line: `{"t": "<table>", "r": {column: value}}` for `settings` (the one settings row), `playbacks`, `playback_events`,
-`manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`. Rows are matched by column name in both
+`manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`. Rows are matched by column name in both
 directions, so backups move between versions. Never in it: the Jellyfin address and API key, sessions, the library.
 Restoring merges: a play already present (same `source_id`, or same user, item and start) is skipped with its timeline;
-restored plays are never `active`, and groups, local/remote and library links are worked out again afterwards. A watchlist
-entry is merged by its title per person (the same item, or the same kind and any one id), keeping the older `added_at`.
+restored plays are never `active`, and groups, local/remote and library links are worked out again afterwards.
 CLI: `finstats backup`, `finstats restore <file>`.
 
 # v1.1: Timeline
@@ -1469,69 +1468,3 @@ A new event kind, `recap_ready` (Library group, the person it is about): in Dece
 while it is empty, the address FinStats connects to. `jellyfin_public_url` is an http(s) address naming a host
 (`400` otherwise) and, being a link everyone follows, only a Jellyfin administrator may set it (`403` for anyone else).
 
-
-# v2.1: Watchlist
-
-## Your own list
-
-Every endpoint acts on the caller and takes no `user_id`: nobody (not `see_everyone`, not a Jellyfin administrator)
-reads or changes somebody else's list. A session or a full key may use them; a calendar key is refused `403`. Nothing is
-written anywhere but FinStats' own database, and nothing is audit-logged.
-
-| Method | Path | Body | Response |
-|---|---|---|---|
-| GET | `/api/me/watchlist` | – | `{user: {id, name, has_image}, entries: [Entry]}`, newest first. |
-| POST | `/api/me/watchlist` | `{item_id}`, or `{kind, tmdb_id?, tvdb_id?, imdb_id?, title, year?}` | `{id, created}`: `201` when added, `200` when it was on the list already. |
-| DELETE | `/api/me/watchlist/{id}` | – | `{ok: true}`; `404` when the entry is not the caller's. |
-| GET | `/api/me/watchlist/keys` | – | `{entries: [{id, kind, item_ids, tmdb_id, tvdb_id, imdb_id}]}`, newest first. |
-
-`/api/auth/me` gains `user.features.watchlist: true`; a page offers the list only where it is there.
-
-Only films and shows go on a list: `kind` is `Movie` or `Series`, and an `item_id` that is anything else, or that the
-library does not have, is `404`. A title outside the library needs at least one id (TMDB and TVDB ids are digits and may
-be sent as numbers, an IMDb id is `tt` and digits) and a name of at most 300 characters; `year`, when given, is
-1870–2200. Anything else is `400` with a sentence saying why. If the ids already name a title in the library, the entry
-is attached to it at once. A list holds at most 1,000 titles; one more is `400`.
-
-Adding what is already there (the same item, a copy of it in another library, or the same kind with any one of its ids)
-answers the entry that is there. `keys` is what a page needs to show the toggle without a request per poster: `item_ids`
-is every item in the library that shares one of the entry's ids (a film in an HD and a 4K library is one title), plus the
-item it was added from.
-
-`Entry`: `{id, kind, title, year, added_at, item_id, tmdb_id, tvdb_id, imdb_id, state, progress, request, next, poster}`.
-`title` and `year` are the snapshot kept with the entry; `item_id` is the title in the library now (the lowest id of its
-copies), `null` when it is not there. `state` is worked out when the list is read and never stored; the first that holds:
-
-| `state` | When |
-|---|---|
-| `watched` | Seen by the profile's rule: a play that reached 80%, Jellyfin's played flag, or a mark by hand. A show when every episode on disk (no specials) is. Stays on the list until its owner removes it. |
-| `started` | In the library and begun: a film played but not that far, a show with some episodes seen or begun. |
-| `on_server` | In the library, not begun. |
-| `requested` | Open in Seerr (pending, approved, processing or partly there). |
-| `coming_up` | Sonarr or Radarr has a date in the next 90 days. |
-| `left_library` | It was in the library and is not any more. |
-| `not_on_server` | None of these. |
-
-`progress` is `{seen, total}` for a show somebody has begun, else `null`; of several copies the one furthest along
-counts. `request` is `{by_you: true}` for the caller's own request, and `{by_you: false, user_name}` for somebody else's,
-which is only ever sent to somebody with `see_everyone`: without it, another person's request is not mentioned at all,
-exactly as on the Pipeline page. `next` is `{day, at, release, season, episode}` from the calendar, `null` without one.
-`poster` is `{item_id}` for a title the library has or had, else `{service_id, media_id}` for one on the calendar or in a
-request the caller may see (served by `/api/img/arr/…`), else `null`.
-
-Watchlists are part of a backup (they are somebody's own and Jellyfin cannot give them back), and a restore merges them
-per person and title, keeping the older date, and attaches them to the library as it is.
-
-## `GET /api/upcoming` entries carry their ids
-
-Every entry gains `tvdb_id` and `tmdb_id` (the show's for an episode, the film's for a release; `null` where the service
-has none), so a title that is not in the library yet can be put on a watchlist by them.
-
-## Notifications: `watchlist_available`
-
-A new event kind (Library group): a film or show somebody put on their watchlist has arrived in the library, once per
-person and title, only for a title that came after it was put on the list, and nothing older than the last few hours.
-It is **only ever somebody's own**: it goes to that person's own destinations and to no other, a server destination
-and an administrator's included, and it is left out of `GET /api/notifications/history` for everyone but that person.
-It is ticked on no destination until its owner ticks it. The catalogue in `GET /api/notifications` marks such kinds
-`own_only: true`; the page offers them only to a destination of one's own.
