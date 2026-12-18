@@ -128,6 +128,28 @@ def mark(folder, note=None, noindex=True, rewrite_dev_links=False):
                 f.write(text)
 
 
+IMAGE = "ghcr.io/finstats/finstats"
+# The pages whose commands run the version they document: there `:latest` would install another one. Updating and
+# reporting keep `:latest`, which there means the newest.
+PINNED = ("finstats/install", "finstats/imports")
+
+
+def pin_image(folder, tag):
+    """Each version's install and import commands name its own image tag instead of :latest."""
+    for sub in PINNED:
+        for top, _, names in os.walk(os.path.join(folder, sub)):
+            for name in names:
+                if not name.endswith(".html"):
+                    continue
+                path = os.path.join(top, name)
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                pinned = text.replace(IMAGE + ":latest", f"{IMAGE}:{tag}")
+                if pinned != text:
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(pinned)
+
+
 def dedupe(out, folders):
     """A picture that is byte for byte in the root or a newer version is linked there instead of kept again."""
     canonical, moved = {}, {}
@@ -309,14 +331,17 @@ def main():
         shutil.rmtree(out)
     shutil.move(os.path.join(work, "_out", "root"), out)
     mark(out, noindex=args.noindex)
+    pin_image(out, newest)
     if dev_source:
         note = NOTE.format(bg="#5b3fd6", text=args.dev_note + " " + LINK.format(href=base, label="The released one"))
         shutil.move(os.path.join(work, "_out", "dev"), os.path.join(out, "dev"))
         mark(os.path.join(out, "dev"), note=note, rewrite_dev_links=True)
+        pin_image(os.path.join(out, "dev"), "dev")
     for v in older:
         text = f"The documentation of FinStats {v}. The newest is {LINK.format(href=base, label=newest)}."
         shutil.move(os.path.join(work, "_out", v), os.path.join(out, v))
         mark(os.path.join(out, v), note=NOTE.format(bg="#6b4a12", text=text))
+        pin_image(os.path.join(out, v), v)
 
     listed = [{"version": ".", "title": newest, "aliases": ["latest"]}]
     if dev_source:
