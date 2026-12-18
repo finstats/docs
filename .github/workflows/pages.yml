@@ -78,6 +78,20 @@ jobs:
           find "$1" -type f -name '*.html' -print0 | xargs -0 sed -i -E \
             -e 's#<head>#<head><meta name="robots" content="noindex">#' -e "s#(<body[^>]*>)#\1$note#"
           mv "$1" "$GITHUB_WORKSPACE/_site/dev"
+      # The header's version selector (extra.version in mkdocs.yml) reads this list from the site's root and links each
+      # entry as <root>/../<version>/: "." is the released pages at the root, "dev" the ones under /dev/. The released
+      # entry is named after FinStats' newest release tag, or "Released" when the tags cannot be read.
+      - name: The version selector's list
+        run: |
+          released=$(git ls-remote --tags --refs https://github.com/finstats/finstats 'v*' \
+            | sed -n 's#.*refs/tags/v##p' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          python3 - "${released:-Released}" > _site/versions.json <<'EOF'
+          import json, os, sys
+          versions = [{"version": ".", "title": sys.argv[1], "aliases": ["latest"]}]
+          if os.path.isdir("_site/dev"):
+              versions.append({"version": "dev", "title": "Dev", "aliases": []})
+          print(json.dumps(versions))
+          EOF
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
