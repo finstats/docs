@@ -66,6 +66,10 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.superfences
+  # A guide's code is a file in snippets/guide/, where it is type-checked: --8<-- "App.tsx".
+  - pymdownx.snippets:
+      base_path: [snippets/guide]
+      check_paths: true
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.keys
@@ -120,17 +124,117 @@ nav:
       - Security:
           - Security model: finstats/security.md
           - Reporting a vulnerability: finstats/reporting-security.md
-      - HTTP API: finstats/api.md
+      - API and assistants:
+          - HTTP API: finstats/api.md
+          - AI assistants (MCP): finstats/mcp.md
       - Contributing: finstats/contributing.md
   - FinUI:
       - finui/index.md
+      - Install: finui/using.md
       - Make it yours: finui/create.md
-      - Using it: finui/using.md
+      # components: written by tools/components.mjs
+      - Components:
+          - finui/components/index.md
+          - Primitives:
+              - Animated icon: finui/components/animated-icon.md
+              - Avatar: finui/components/avatar.md
+              - Avatar group: finui/components/avatar-group.md
+              - Badge: finui/components/badge.md
+              - Button: finui/components/button.md
+              - Card: finui/components/card.md
+              - Chip: finui/components/chip.md
+              - Choice: finui/components/choice.md
+              - Combobox: finui/components/combobox.md
+              - Copy: finui/components/copy.md
+              - Empty: finui/components/empty.md
+              - Error: finui/components/error.md
+              - Facts: finui/components/facts.md
+              - Field: finui/components/field.md
+              - Icon: finui/components/icon.md
+              - Kbd: finui/components/kbd.md
+              - Meter: finui/components/meter.md
+              - Number stepper: finui/components/number-stepper.md
+              - Otp: finui/components/otp.md
+              - Pagination: finui/components/pagination.md
+              - Poster: finui/components/poster.md
+              - Progress: finui/components/progress.md
+              - Segmented: finui/components/segmented.md
+              - Skeleton: finui/components/skeleton.md
+              - Slider: finui/components/slider.md
+              - Spinner: finui/components/spinner.md
+              - Stat tile: finui/components/stat-tile.md
+              - Swatch: finui/components/swatch.md
+              - Toggle: finui/components/toggle.md
+          - Patterns:
+              - Breadcrumb: finui/components/breadcrumb.md
+              - Calendar: finui/components/calendar.md
+              - Callout: finui/components/callout.md
+              - Code block: finui/components/code-block.md
+              - Context menu: finui/components/context-menu.md
+              - Data table: finui/components/data-table.md
+              - Date picker: finui/components/date-picker.md
+              - Date range: finui/components/date-range.md
+              - Desktop nav: finui/components/desktop-nav.md
+              - Drawer: finui/components/drawer.md
+              - Dropdown menu: finui/components/dropdown-menu.md
+              - File drop: finui/components/file-drop.md
+              - Hero: finui/components/hero.md
+              - Jump bar: finui/components/jump-bar.md
+              - Media card: finui/components/media-card.md
+              - Mobile nav: finui/components/mobile-nav.md
+              - Modal: finui/components/modal.md
+              - Page header: finui/components/page-header.md
+              - Picker: finui/components/picker.md
+              - Popover: finui/components/popover.md
+              - Rank list: finui/components/rank-list.md
+              - Search: finui/components/search.md
+              - Sections: finui/components/sections.md
+              - Setting row: finui/components/setting-row.md
+              - Sheet: finui/components/sheet.md
+              - Shelf: finui/components/shelf.md
+              - Stat card: finui/components/stat-card.md
+              - Stat figure: finui/components/stat-figure.md
+              - Steps: finui/components/steps.md
+              - Stream card: finui/components/stream-card.md
+              - Tabs: finui/components/tabs.md
+              - Tag input: finui/components/tag-input.md
+              - Theme frame: finui/components/theme-frame.md
+              - Theme switch: finui/components/theme-switch.md
+              - Tile stat: finui/components/tile-stat.md
+              - Timeline: finui/components/timeline.md
+              - To top: finui/components/to-top.md
+              - Toast: finui/components/toast.md
+              - Tooltip: finui/components/tooltip.md
+              - Top bar: finui/components/top-bar.md
+          - Charts:
+              - Bar chart: finui/components/bar-chart.md
+              - Bar list: finui/components/bar-list.md
+              - Chart: finui/components/chart.md
+              - Donut chart: finui/components/donut-chart.md
+              - Heatmap: finui/components/heatmap.md
+              - Line chart: finui/components/line-chart.md
+              - Sparkline: finui/components/sparkline.md
+      # end of components
       - Icons that move: finui/icons.md
       - Blocks: finui/blocks.md
       - On a phone: finui/phone.md
   - FinMotion:
       - finmotion/index.md
       - Install: finmotion/install.md
+      # pieces: written by tools/components.mjs
+      - What moves: finmotion/parts.md
+      - Classes you add: finmotion/classes.md
+      - In React:
+          - "Motion": finmotion/react/motion.md
+          - "Odometer": finmotion/react/odometer.md
+          - "Deal": finmotion/react/deal.md
+          - "Flip": finmotion/react/flip.md
+          - "Presence": finmotion/react/presence.md
+          - "usePlay()": finmotion/react/use-play.md
+          - "useSpring()": finmotion/react/use-spring.md
+          - "useFollower()": finmotion/react/use-follower.md
+          - "useWhenSeen()": finmotion/react/use-when-seen.md
+      - Functions: finmotion/functions.md
+      # end of pieces
       - Four springs: finmotion/springs.md
       - Where things are: finmotion/layout.md

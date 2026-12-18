@@ -30,6 +30,10 @@ people who speak them are welcome.
   back to is where the dialogue is mumbled, and subtitles going on three minutes in is a finding about that file.
 - **Which files are broken?** A title started three times that never got past thirty seconds is a bad remux or a
   missing codec, and FinStats says which apps tried, before a family member has to tell you it doesn't work.
+- **What about that week?** Beside 7d, 30d, 90d, 1y and All, **Custom** (since 2.5.0) opens a calendar with a slider over your
+  whole history. Type the first and the last day, press them or drag to them, then *Apply*. Those days are compared with as
+  many right before them, the ranges you used last are kept there, and the page's address holds them, so a link shows
+  somebody else the same days.
 - **Want it in a different order?** Every table sorts by any column with a click, and long ones can be filtered as you type.
 - **Is it dubbed?** Every title shows the languages of its audio and subtitle tracks. A show says how far a dub goes
   ("English: 13 of 26 episodes"), and each episode lists its own, so you know before you start.
@@ -126,17 +130,24 @@ the dashboard, on each profile ("most often with"), and as a small mark on every
 over time, each person's share, and the recent evenings. An evening of three counts for each of its pairs.
 
 ## Use it from outside
-Everything the pages know, a script can ask. Make a key under **Settings → API keys** and send it as a header:
+Everything the pages know, a script can ask. Make a key under **Settings → API and MCP** and send it as a header:
 
 ```sh
 curl -H "Authorization: Bearer fs_…" https://finstats.example/api/stats/overview?days=30
 ```
 
-A key is you: it sees what you may see and no more, dies when your access does, and is shown once. Make one
-with the *calendar* scope and your phone can subscribe to **what is coming**: every episode and film Sonarr
+You choose what a key may do, one permission at a time, whether it sees everybody or only you, where it may be used from
+and for how long. It never sees more than you may yourself, dies when your access does, and is shown once. Make one from
+the *Calendar* template and your phone can subscribe to **what is coming**: every episode and film Sonarr
 and Radarr expect, as a calendar you carry with you, without that key opening anything else. And every change
 made in FinStats (a sign-in, a setting, a key, a backup, an import) is on record under **Server → Audit**,
 with who did it and from where.
+
+## Ask an AI assistant
+FinStats is an MCP server, so Claude and other assistants can look things up in it and answer in your words: how much
+you watched in March, how far you are in a show, why the living room TV transcodes. You give the assistant a key made
+for it, which says what it may see and do; until then nothing is answered, and FinStats itself sends nothing to any AI
+service. [Setting it up](mcp.md) takes a minute.
 
 ## Where you are in every show
 Your profile shows each series as a bar with one segment per episode: seen, started, or not yet.

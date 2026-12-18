@@ -7,7 +7,10 @@ The documentation for [FinStats](https://github.com/finstats/finstats), [FinUI](
 
 Every page is Markdown under `docs/`, built with [MkDocs](https://www.mkdocs.org) and
 [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). The Pages workflow builds the site on every pull
-request and publishes it on every push to `main`.
+request and publishes `main` at [finstats.no](https://finstats.no/), `dev`, the pages of the next version, at
+[finstats.no/dev](https://finstats.no/dev/), and every older release's documentation at `finstats.no/X.Y.Z/`, from a
+branch of its own named after that release. A choice in the header switches between them and stays on the same page
+when the other one has it. The **Patch notes** pages are written at build time from FinStats' `CHANGELOG.md`.
 
 ## Writing a page
 
@@ -15,6 +18,7 @@ request and publishes it on every push to `main`.
 pip install -r requirements.txt
 mkdocs serve                  # http://127.0.0.1:8000, reloads as you save
 mkdocs build --strict         # what CI runs: a broken link, a missing anchor or a page left out of the nav fails it
+node tools/components.mjs     # writes the pages of FinUI's components and FinMotion's pieces, from ../finui and ../finmotion
 python3 tools/build-site.py --out _site   # the whole site as finstats.no serves it, every version included
 ```
 
@@ -36,19 +40,14 @@ build publishes every one of them.
 - A page that describes behaviour changes in the same sitting as that behaviour: link the pull request here to the one
   in the code's repository.
 
-- A new page goes into `nav` in `mkdocs.yml`.
-- Pictures go under `docs/assets/`. Screenshots show invented data only (people, titles, addresses), never a real
-  server's.
-- A page that describes behaviour changes in the same sitting as that behaviour: link the pull request here to the one
-  in the code's repository.
-
 ## Layout
 
 ```
 docs/index.md       the front page
 docs/finstats/      finstats: getting started, settings, imports, security, the HTTP API, contributing
-docs/finui/         FinUI
-docs/finmotion/     FinMotion
+docs/finui/         FinUI; components/ is written by tools/components.mjs
+docs/finmotion/     FinMotion; react/, parts.md, classes.md and functions.md are, too
+snippets/           the code the pages show, type-checked against FinUI and FinMotion
 docs/assets/        screenshots, the logo, the bundled fonts and the site's CSS
 ```
 

@@ -35,22 +35,49 @@ can find out which names exist. Only attempts put to Jellyfin
 count there, those still waiting on its answer included; a name FinStats turns down itself costs Jellyfin nothing and
 does not count. A sign-in that works does not
 forgive the guesses before it. Behind a reverse proxy, the address is the one the proxy saw, and only from the proxies
-`FINSTATS_TRUST_PROXY` names. The only other cookie FinStats sets is `finstats_lang`, the language the page reads in (`nb-NO` and the like),
+`FINSTATS_TRUST_PROXY` names. Besides the short-lived one of a sign-in with a code (below), the only other cookie FinStats sets is `finstats_lang`, the language the page reads in (`nb-NO` and the like),
 so that a picture the browser fetches by itself, such as a Recap card, is drawn in it; it says nothing about who you are.
 
-**API keys.** Anyone signed in may make keys for themselves under Settings → API keys, for a script,
-a dashboard or a phone's calendar. A key is a second credential for the same person and nothing
-more: it is resolved at the one place a session is, reads that person's name, administrator flag and
-permissions live on every request, and so can never open more than its maker could at that moment:
-lose the right to sign in and every key you hold stops with it. Keys are shown once and stored
-hashed; they can be given an expiry, are revoked with one click (an administrator can revoke
-anyone's), and a request made with a key can neither make nor revoke keys, so a leaked key has no
-successors. Nor can a key do anything that would outlast it: grant permissions, change who may sign in or what is
-public, publish a profile, restore a backup or put one in the trash, add, change, test or remove a Sonarr, Radarr or Seerr
-connection, or make, change or remove a notification destination. Nor can it switch off what would give it away: resolve a
-security alert, change the home addresses or the travel rules, or how often the users, the activity log and the backups are
-read and written. Those need a signed-in browser. A key travels in the `Authorization` header, with one
-exception, next.
+**Signing in with a code.** Where Jellyfin offers Quick Connect, the sign-in page does too: it shows six digits, you type them
+into Jellyfin where you are signed in already, and no password is typed into FinStats at all. Everything after that is the
+same as with a password: who may use FinStats, who Jellyfin keeps to the home network, the Jellyfin session ended at once,
+the line in the audit log (which says it was with Quick Connect).
+
+- The secret Jellyfin hands out with a code stays inside FinStats. The browser holds an id that means nothing elsewhere, and
+  a cookie (`finstats_quick`, gone after ten minutes) without which the id opens nothing, so nobody can finish a sign-in that
+  somebody else began, or have your browser finish theirs.
+- A code works once and for ten minutes. How many an address may ask for, and how many wait at once, is limited, and
+  however many ask, Jellyfin hears one question a second about each at most.
+- **Only type in a code that is on your own screen.** Whoever is shown the code is who gets signed in, so somebody who talks
+  you into typing theirs is in FinStats as you. That is how Quick Connect works in every Jellyfin app. If you would rather not
+  have it, an administrator can switch it off in Jellyfin (Dashboard → General), and FinStats stops offering it.
+
+**API keys.** Anyone signed in may make keys for themselves under Settings → API and MCP, for a script,
+a dashboard, an assistant or a phone's calendar. A key says what it may do, one permission at a time (*Activity: Read*,
+*Tasks: Edit*), whether it reads its maker's own data or everybody's, which addresses it may or may not be used from, and
+when it begins and ends. It is judged at the one place a session is, against one table of every endpoint and what it takes,
+where an endpoint that is not in the table is refused to every key. And it can never open more than its maker could at that
+moment: their name, administrator flag and permissions are read on every request, so lose the right to see everybody and
+your keys lose it too, lose the right to sign in and they all stop. What a key was not given is missing from the answers as
+well: without *Network addresses* no play holds an IP address. Keys are shown once and stored hashed. One can be changed, given
+a new secret, which stops the old one at once, or revoked (an administrator can revoke anyone's), and a request made with a
+key can do none of these, so a leaked key has no successors. Nor can a key do anything that would outlast it: grant
+permissions, change who may sign in or what is public, publish or take down a profile, restore a backup or put one in the
+trash, add, change, test or remove a Sonarr, Radarr or Seerr connection, or make, change or remove a notification
+destination. Nor can it switch off what would give it away: resolve a security alert, change the home addresses or the travel
+rules, or how often the users, the activity log and the backups are read and written. Those need a signed-in browser. A key
+used from an address it may not be used from is refused, and the audit log says so. Behind a reverse proxy the address is the
+one a proxy named in `FINSTATS_TRUST_PROXY` saw; with any other proxy in between there is no address to judge, and a key with
+an address list is refused. A key travels in the `Authorization` header, with one exception, next.
+
+**AI assistants (MCP).** `POST /mcp` lets an [AI assistant](mcp.md) ask FinStats, with an API key and nothing else: a
+browser's session is never read there, and a request whose `Origin` is not FinStats' own is refused, reads included. A
+tool is a request to the API with the caller's own key, made inside FinStats, so everything said about keys holds: the
+permissions, whose data, the addresses, the expiry, the limits and the audit log. An assistant is told only of the tools its
+key opens. None reads a backup, the settings, the audit log, other keys or where services are. Titles, device names and
+other text that strangers wrote are stripped of characters that do not show, kept on one line and sent as data, and the assistant is told to
+follow nothing written in them. No server can promise that a model obeys: give an assistant that reads other things too a key
+without permissions to change anything.
 
 **Public profiles (the one read without an account).** Everything else FinStats answers needs a
 session or a key. The exception is `/u/<link>` and the API behind it, and it is closed until a Jellyfin
@@ -144,8 +171,9 @@ adds on its own.
 
 **The calendar feed** (`/api/calendar.ics`) is the one address FinStats accepts a credential in:
 a subscribed calendar can send no header. So the feed reads `?key=`, never the cookie (a link can
-not open it in a browser that happens to be signed in), and only a key with the `calendar` scope is taken from the
-address; it opens the feed and refuses everything else. Any other key goes in the header. The feed itself names nobody: the question
+not open it in a browser that happens to be signed in), and only a key that opens the feed and nothing else is taken from the
+address. Such a key can never be changed into one that opens more, since its address is in every log on the way. Any other key
+goes in the header. The feed itself names nobody: the question
 it asks the database carries no user name or count. Treat the address like the key it holds; revoke
 the key and the address is dead.
 

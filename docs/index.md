@@ -73,7 +73,7 @@ connections** lists every destination FinStats can reach, so it is a promise you
 
     ---
 
-    The components FinStats is built from: vanilla ES modules and plain CSS, light and dark from one set of tokens.
+    The components FinStats is built from: React in TypeScript, and plain CSS, that you copy and own, light and dark from one set of tokens.
 
     [:octicons-arrow-right-24: About FinUI](finui/index.md)
 
@@ -81,7 +81,7 @@ connections** lists every destination FinStats can reach, so it is a promise you
 
     ---
 
-    How FinUI moves, put on top of it: one stylesheet and one call, four springs.
+    How FinUI moves, in TypeScript too: one stylesheet and one component on top of it, four springs.
 
     [:octicons-arrow-right-24: About FinMotion](finmotion/index.md)
 

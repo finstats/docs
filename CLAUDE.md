@@ -20,6 +20,8 @@ Four repositories, side by side under `~/projects`: `finstats`, `finui`, `finmot
 mkdocs serve                    # http://127.0.0.1:8000, reloads on save
 mkdocs build --strict           # what CI runs; a broken link, a missing anchor or a page outside the nav fails it
 python3 tools/build-site.py --out _site   # the whole site: main at the root, dev at /dev/, every version branch
+node tools/components.mjs       # type-checks snippets/, then writes the pages made from FinUI's and FinMotion's source
+node tools/components.mjs --check   # writes nothing; fails when such a page is out of date
 pip install -r requirements.txt # the pinned versions CI uses (MkDocs 2.0 drops the plugins Material needs)
 ```
 
@@ -30,8 +32,13 @@ mkdocs.yml          the site, its theme and the nav; every page is listed in nav
 docs/index.md       the front page
 docs/finstats/      finstats: install, features, privacy, imports/ (index and one page per tracker), settings, updating, faq, tour,
                     security, reporting-security, api, contributing
-docs/finui/         FinUI: index, create, using, icons, blocks, phone
-docs/finmotion/     FinMotion: index, install, springs, layout
+docs/finui/         FinUI: index, using (install), create, icons, blocks, phone; components/ (written: one page a component)
+docs/finmotion/     FinMotion: index, install, springs, layout; react/, parts, classes, functions (written)
+snippets/finui/     more examples for a component's page: <component>/<n>-<what>.tsx, opening with `// # Its heading` and a
+                    line or two about it
+snippets/guide/     the code of the pages written by hand, taken in with `--8<-- "App.tsx"`
+snippets/tsconfig.json  holds all of it to the types of ../finui and ../finmotion
+tools/              components.mjs writes the pages (finui.mjs, finmotion.mjs), reading types.mjs, writing markdown.mjs
 docs/assets/        screenshots/, logo.svg, fonts/ (Inter and JetBrains Mono, OFL, licences beside them), extra.css
 docs/javascripts/   sheet-drag.js: on a phone, a drag closes the menu sheet and a tap on the bar opens the menu
 hooks/              patch_notes.py: the Patch notes pages, written at build time from FinStats' CHANGELOG.md
@@ -65,13 +72,33 @@ Every build reads FinStats' `CHANGELOG.md` for the Patch notes, so it needs FinS
   one page a series and an index, each release's heading linkable as `#vX.Y.Z`, under FinStats → Patch notes. A
   version branch's notes stop at its own release.
 
+## The pages written from source
+
+`docs/finui/components/`, `docs/finmotion/react/` and `docs/finmotion/{parts,classes,functions}.md`, and their place in
+`mkdocs.yml`'s nav (between the `# components` and `# pieces` markers), are written by `tools/components.mjs` from the two
+libraries beside this repository (`FINUI_DIR`, `FINMOTION_DIR` name others; each needs its `npm ci`). **Never edit one by
+hand**: run the script after a change to FinUI or FinMotion and commit what it writes in the same sitting.
+
+- The example is `examples/<name>.tsx`, as it stands; when to use it, when not, its states and its accessibility are the
+  gallery's `meta` (`gallery/<name>.tsx`); the props are the types, each with its comment, else the gallery's words. So a
+  wrong word is put right there. `--gaps` names the props nobody has said anything about.
+- **Code on any page is a file that is type-checked**: a component's further examples go in `snippets/finui/`, a guide's in
+  `snippets/guide/`. Only shell, JSON, CSS and a line of configuration are written into a page.
+- The install pages were followed word for word in a new Vite and a new Next.js project (`FINUI_SITE` and `FINMOTION_SITE`
+  point the installers at a site built locally). Do it again when they change.
+
 ## The rules
 
 - **A page changes with what it describes.** A change to FinStats, FinUI or FinMotion that a page here describes comes
   with a commit here in the same sitting, never later.
-- **`main` is what is released**, because a push to it publishes. Pages for a FinStats version not yet released wait on a
-  branch named like FinStats' own (`dev-2.3.0`) and are merged with the release; FinUI and FinMotion publish from their
-  `main` on every push, so their pages go to `main` here when their change does.
+- **`main` is what is released**, because a push to it publishes at finstats.no. Pages for a version not yet released wait on
+  a local branch named like FinStats' own (`dev-2.5.0`), are pushed as `dev` and are merged with the release. `dev` is
+  published too, at finstats.no/dev/: marked as not released, kept out of search engines, and with FinUI's and FinMotion's
+  addresses pointing at their own `/dev/`. Pages takes one site at a time, so the workflow and `tools/build-site.py` are
+  the same files on both branches, and every push to either builds all of it: both, and every version branch. The
+  header's version selector switches between them on the same page: it is Material's own (`extra.version` in
+  `mkdocs.yml`, the same on every branch, no `mike`), and reads the `versions.json` the build writes at the site's root,
+  so it is absent under `mkdocs serve`.
 - **`docs/finstats/api.md` is the HTTP contract the FinStats UI is written against**: an endpoint and its entry change
   together. FinStats' local QA reads it from here (`../docs/docs/finstats/api.md`) and fails on a route it does not list.
 - **The privacy and security promises are promises.** `finstats/privacy.md`, `finstats/security.md` and the sentences on
@@ -115,7 +142,7 @@ The same as FinStats:
 - **No LLM attribution of any kind**: no `Co-Authored-By:` for Claude or any model, no session link, no "Generated with…"
   line, in a commit message or anywhere else, whatever a tool defaults to.
 - One logical change per commit, standing on its own; commit as work lands.
-- **Never push unless explicitly told to.** A push to `main` publishes the site.
+- **Never push unless explicitly told to.** A push to `main` or `dev` publishes the site.
 - One commit identity, the repository's usual author.
 
 ## This repository is public

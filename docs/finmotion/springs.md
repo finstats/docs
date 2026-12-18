@@ -9,17 +9,23 @@ Everything moves on one of four springs, each a feeling:
 | **drift** | what lands: a card dealt, a stamp, a bookmark falling into place |
 | **glide** | the large and the slow: sheets, pages, a morph across the screen |
 
-Each is physics (a stiffness and a damping, `core/springs.js`) simulated once and compiled to what CSS understands: a
-`linear()` curve and the time it takes to rest. `core/springs.css` keeps them as tokens (a test holds the two together), so a
+Each is physics (a stiffness and a damping, `lib/springs.ts`) simulated once and compiled to what CSS understands: a
+`linear()` curve and the time it takes to rest. `lib/springs.css` keeps them as tokens (a test holds the two together), so a
 transition, a keyframe and a script move alike:
 
 ```css
-.thing { transition: transform var(--spring-snap); }
+.thing { transition: translate var(--spring-snap); }
 ```
-```js
-import { play } from './finmotion/core/finmotion.js';
-play(el, [{ opacity: 0 }, { opacity: 1 }], 'drift');
+
+In a component, a hook plays keyframes on one of them:
+
+```tsx
+--8<-- "bump.tsx"
 ```
+
+[Functions](functions.md) has the same for a script, and [`useSpring()`](react/use-spring.md) a spring's time and curve for
+what is timed outside CSS. Something on its way out is `{ leaving: true }`: a third of its spring, speeding up, so it is out
+of the way.
 
 ## A drawer held by the finger
 

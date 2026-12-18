@@ -4,19 +4,25 @@ All endpoints live under `/api` and speak JSON. Authentication is a session
 cookie (HttpOnly, SameSite=Lax) issued by `POST /api/auth/login`: `__Host-finstats_session`, `Secure`, when the page
 signing in is on https, else `finstats_session`. A session begun on https is accepted only under its `__Host-` name, and
 two cookies of the plain name are no session. **Or** an API key
-sent as `Authorization: Bearer fs_…` (see *v1.10*). Either resolves to the same user with the same
-permissions; a request carrying both is judged on the header alone. An `Authorization` header of another scheme
+sent as `Authorization: Bearer fs_…` (see *API keys*), which opens what it was given and nothing else: each endpoint's
+permission is in *What each endpoint takes*. A request carrying both is judged on the header alone. An `Authorization` header of another scheme
 (a proxy's own `Basic` sign-in) is left alone and the cookie is read.
 
 ## Conventions
 
 - **Timestamps** are unix seconds (UTC). **Durations** are seconds.
 - **Dates** in time series are `YYYY-MM-DD` in the server's local timezone (`TZ` env).
-- **IDs** are Jellyfin IDs: 32 lowercase hex chars, no dashes.
+- **IDs** of people, titles, libraries and cast are Jellyfin's, 32 lowercase hex chars with no dashes, behind a number
+  and a colon (2.5.0): `1:c41d77aa0f6e4a5b9d2c8e31f7a40b62`. Every answer gives them so. An id without the `1:` is
+  accepted wherever one is asked for, in a path, a query (`user_id`, `library_id`, a comma list of them) and a body, and
+  means the same thing, so a link or a script from before 2.5.0 keeps working. Treat an id as a word to hand back, not
+  as something to take apart. Ids of other things are as they were: a play's number, a device's id, a picture's tag, a
+  key's or a task's id.
 - **Errors**: non-2xx status with `{"error": "human readable message"}`.
   The message is in the language `Accept-Language` asks for (see *Language* below).
-  `401` = not logged in (also an expired, revoked or malformed API key), `403` = not allowed (also a
-  calendar-scoped key anywhere but the feed, and any key on a write that needs a signed-in browser, below),
+  `401` = not logged in (also an API key that is revoked, malformed, run out or not begun), `403` = not allowed (also a
+  key without the permission the endpoint takes, which the answer names, a key used from an address it may not be used
+  from, and any key on a write that needs a signed-in browser, below),
   `404` = not there, **or not yours to see** (a library or title Jellyfin hides from the caller answers exactly as one
   that does not exist), `409` = wrong state (e.g. already configured), `428` = the setup code is missing or wrong,
   `429` = too soon (the sign-in limit of an address, and work started by hand: see *v2.3.1*; past the server's own limit a
@@ -24,6 +30,9 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
 - **Headers**: every answer carries a `Content-Security-Policy` (`img-src 'self' data:`), `Cross-Origin-Opener-Policy:
   same-origin` and a `Permissions-Policy`; every `/api` answer also `Cross-Origin-Resource-Policy: same-origin`, and
   `Cache-Control: no-store` unless it sets a `Cache-Control` of its own (pictures, the calendar, public cards).
+- **A description a program can read**: `GET /api/openapi.json` (2.5.0, any key or a session) is this API as OpenAPI 3.1:
+  every endpoint with its path and query parameters, the JSON body where it takes one, and in `x-finstats-permission` the
+  permission an API key needs for it (a list when any one of several will do, `null` when it takes none or no key).
 - **Connections**: a request's head must arrive within 15 seconds; after 15 seconds its body must have averaged 1 KB a
   second, or the connection is closed. A write the client does not read for 30 seconds closes it too. At most 512
   connections are served at once, at most 64 from one public address (an IPv6 /64) and 128 from one IPv6 /48; past that a
@@ -35,6 +44,10 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
 - **Common filters** (query string) on every `/api/stats/*`, `/api/activity`, `/api/users*`,
   `/api/libraries*`, `/api/items/*` endpoint:
   - `days`: integer window ending now. `0` or absent = all time.
+  - `from`, `to` (2.5.0): the days from one to another, as `from=2026-10-01&to=2026-10-31`, in place of `days`. Whole days in
+    the server's time zone, both included. `from` alone runs until today, `to` alone from the beginning; a day after today
+    is today, and the two the other way round are the same span. Anything that is not a day is a `400`. `previous` is then
+    the same number of days right before.
   - `user_id`: restrict to these users: one id, or several separated by commas
     (`user_id=a1b2,c3d4`). Absent or empty = everybody.
   - `library_id`: restrict to one library.
@@ -63,10 +76,16 @@ permissions; a request carrying both is judged on the header alone. An `Authoriz
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/status` | – | `{configured, version, server_name?}` plus how the collector is listening (public) |
+| GET | `/api/status` | – | `{configured, version, server_name?}` plus how the collector is listening (public). While the database is updated: `{updating: true, failed, version}`, see *While the database is updated* |
+| GET | `/api/update` | – | How far an update of the database is (public; only while one runs, else `404`) |
+| POST | `/api/update/retry` | – | `202 {ok: true}`: try an update that stopped once more (public); `409` while it runs |
 | POST | `/api/setup/test` | `{url, code}` | `{server_name, version, id, url}` (public, only while unconfigured) |
 | POST | `/api/setup` | `{url, username, password, code}` | `{user}`; must be a Jellyfin admin. Creates a Jellyfin API key named `finstats`, stores config, logs in, kicks off first sync. Only while unconfigured. |
 | POST | `/api/auth/login` | `{username, password}` | `{user}`; `401` bad credentials, `403` no access to FinStats, or Jellyfin keeps this person to the home network and the request is not from it, `429` too many attempts |
+| GET | `/api/auth/quick-connect` | – | `{enabled}`: whether Jellyfin offers Quick Connect (public; see *v2.5*) |
+| POST | `/api/auth/quick-connect` | – | `{id, code, expires_at}`: a code to approve in Jellyfin (public) |
+| POST | `/api/auth/quick-connect/{id}` | – | `{state: "waiting"}`, or what `/api/auth/login` answers once the code is approved (public) |
+| DELETE | `/api/auth/quick-connect/{id}` | – | `{ok: true}`: the code is given up (public) |
 | POST | `/api/auth/logout` | – | `{ok: true}`; ends every session the request carries (the `__Host-` cookie and each plain one) |
 | GET | `/api/auth/me` | – | `{user}` or `401` |
 
@@ -643,6 +662,7 @@ Default: the year whose recap is "ready": the current year during December, othe
 {
   "years": [2026, 2025],                 // years that have plays in this scope, newest first
   "year": 2026 | "last12", "from": 1790000000, "to": 1790000000,   // [from, to)
+  "in_progress": true,                 // (2.5.0) this calendar year, which is not over yet; never for last12
   "scope": {"user_id": "…", "user_name": "…", "server_name": "…"},          // always the signed-in user
   "empty": false,                        // true → nothing was played in this period; all lists empty
 
@@ -686,16 +706,35 @@ Default: the year whose recap is "ready": the current year during December, othe
 `GET /api/changelog` (any signed-in user): `CHANGELOG.md`, compiled into the binary and parsed, or (2.3.0) its
 translation into the language `Accept-Language` asks for (`changelog/<tag>.md`, the same releases and groups; `kind` stays English).
 
+Since 2.5.0 an answer tells a few releases in full, not all of them, and lists every one in a line. Before, it told every
+release every time, which had grown to 150 KB.
+
+| Query | |
+|---|---|
+| `from` | The release the answer begins at, as `versions` writes it (`2.3.0`). Left out: the newest. A version there is no release of gives `"releases": []`. |
+| `limit` | How many releases it tells in full, from that one going back in time: 1 to 50, **2** when left out. |
+
+So `GET /api/changelog` is the two newest releases, `?limit=1` the newest alone, `?from=2.3.0&limit=1` the notes of 2.3.0,
+and the whole of it is read 50 at a time, each request beginning at the version after the last one told (the next line
+of `versions`).
+
 ```jsonc
 {
-  "current": "0.4.0",                       // the running version
-  "releases": [                             // newest first
+  "current": "2.5.0",                       // the running version
+  "versions": [                             // 2.5.0: every release there is, newest first, in every answer
+    {"version": "2.5.0", "date": "2026-12-14" | null, "started": "2026-12-05" | null, "summary": "A title." | null,
+     "notes": 38}                           // how many notes it has, over all its groups
+  ],
+  "releases": [                             // newest first: those asked for, in full
     {"version": "0.4.0", "date": "2026-09-19" | null, "summary": "One paragraph." | null,
      "started": "2026-09-17" | null,        // the first day, for a release made over several; `date` is the day it was released
      "groups": [ {"kind": "Added" | "Changed" | "Security" | "Performance" | "Stability" | "Fixed" | "Removed", "items": ["One change. May contain **bold** and `code`."]} ]}
   ]
 }
 ```
+
+The Patch notes page draws its list of versions from `versions` and asks for the notes about forty at a time (it counts
+`notes` to say how many releases that is), as the reader nears them or picks a version.
 
 ---
 
@@ -892,7 +931,7 @@ An unknown `sort` is ignored (default order), never an error.
 | `/api/activity` | `when`, `user`, `title` (show name for episodes), `watched`, `progress` (the same rule as `completion`), `client`, `method`, `ip` (ignored without `see_network`) | newest first |
 | `/api/events` | `when`, `event`, `type`, `user` | newest first |
 
-Every other table is sorted in the browser (`web/assets/js/tables.js`); those endpoints are unchanged.
+Every other table is sorted in the browser (FinUI's data table); those endpoints are unchanged.
 
 ---
 
@@ -955,10 +994,13 @@ tomorrow are left out, and a play keeps at most 2,000 events. Grants are held on
 gives them, for at most 10,000 people. The finished
 `restore` task carries `result: {"plays_imported","plays_skipped","events","other_rows","settings_restored","from_version"}`.
 
-**The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 1, "app_version", "created_at", "server_name", "counts": {table: rows}}`.
+**The file** is gzip-compressed JSON Lines. Line 1: `{"finstats_backup": 2, "app_version", "created_at", "server_name", "servers": [{id, name, jellyfin_id}], "counts": {table: rows}}`
+(`2` since 2.5.0, whose ids begin with `1:`; a file that says `1` is from before it and restores as ever, its ids given
+the `1:` on the way in. A FinStats older than 2.5.0 refuses a file that says `2`, and a file that says `2` with an id that
+is not `1:…` is refused as no backup of FinStats'. `servers` never holds an address or a key).
 Every other line: `{"t": "<table>", "r": {column: value}}` for `settings` (the one settings row), `playbacks`, `playback_events`,
 `manual_seen`, `user_permissions`, `home_addresses`, `server_events`, `devices`, `security_alerts`, `audit`, `watchlist`,
-`located`, `health_dismissed`, `appearance`, `welcomed`. Rows are matched by column name in both
+`located`, `health_dismissed`, `appearance`, `welcomed`, `key_templates`. Rows are matched by column name in both
 directions, so backups move between versions. Never in it: the Jellyfin address and API key, sessions, API keys,
 connections, notification destinations, public profiles, the library.
 Restoring merges: a play already present (same `source_id`, or same user, item and start) is skipped with its timeline;
@@ -1621,25 +1663,241 @@ minutes long by construction.
 
 ## API keys
 
-A key is a second credential for the same person: `fs_` + 64 hex characters (67 in all), shown **once** when it is
-made and stored only as a hash. It is sent as `Authorization: Bearer fs_…` (scheme case-insensitive, spacing
-tolerant) and resolves to exactly the `user` a session would: name, administrator flag and permissions are read live
-on every request, so a demoted administrator's key demotes with them and a person who may no longer sign in has no
-working keys. A session cookie is read the same way, and one of somebody disabled or deleted in Jellyfin
-is `401`. **Header beats cookie**: a request carrying both is judged on the header, and an invalid header is `401`
-even with a valid cookie beside it. A key is refused (`401`) once revoked or past its expiry.
+A key is a second credential for one person: `fs_` + 64 hex characters (67 in all), shown **once** when it is
+made or rolled and stored only as a hash. It is sent as `Authorization: Bearer fs_…` (scheme case-insensitive, spacing
+tolerant). **Header beats cookie**: a request carrying both is judged on the header, and an invalid header is `401`
+even with a valid cookie beside it.
 
-Two scopes. `full` opens everything its holder may see. `calendar` opens `GET /api/calendar.ics` and nothing else
-(`403` everywhere else); it exists so a phone's calendar can hold a credential that cannot read a single statistic.
+Since 2.5.0 a key says what it may do:
+
+- **permissions**: a list of `group:level`, where level is `read` or `edit` (reading included);
+- **people**: `me` (its maker's own data alone) or `everyone` (as far as its maker sees everyone);
+- **addresses** it may or may not be used from, and **when** it begins and ends.
+
+**A key never holds more than its maker.** What a request may do is what the key was given *and* its maker may do, both
+read on that request: take *see everyone* from somebody and their keys see no more than they do, give it back and the keys
+have it again. Somebody who may no longer sign in, or is disabled or deleted in Jellyfin, has no working keys. An
+administrator's key with `people: "me"` reaches nobody else's plays, recap, destinations or keys. Whom its maker watched
+together with is part of their own plays, as it is for anybody who sees only their own.
+
+What a key was not given is missing from the answers of what it was: `remote_ip`, `device_id` and `is_local` need
+`addresses:read`, file paths `server:read`, whichever endpoint they are in. `GET /api/auth/me` through a key answers its
+`permissions` as they are for that request.
+
+**Keys made before 2.5.0 work as they did.** One with the scope `full` has every permission there was, for everyone's data
+where its maker sees everyone; a `calendar` one has `calendar:read`. They can be changed to less.
+
+### Permissions
+
+| Group | `read` | `edit` | Its maker needs | Only with `people: "everyone"` |
+|---|---|---|---|---|
+| `now_playing` | What is playing right now | – | nothing more than to sign in |  |
+| `activity` | Plays and their timelines | Move plays to the trash, and take them back | *(edit)* manage FinStats |  |
+| `statistics` | Plays and watch time in figures and charts, and the people who watch | – | nothing more than to sign in |  |
+| `recap` | A year in review, and its cards | – | nothing more than to sign in |  |
+| `library` | Libraries, titles, people and their pictures | Attach plays to the title they belong to, when Jellyfin has lost track of it | *(edit)* manage FinStats and see everyone | *(edit)* |
+| `health` | What is missing or wrong in the libraries, with file paths | Dismiss findings, and bring them back | see the server; *(edit)* manage FinStats as well |  |
+| `upcoming` | Episodes and films on their way from Sonarr and Radarr | – | nothing more than to sign in |  |
+| `calendar` | The feed a calendar app subscribes to, with what is coming up | – | nothing more than to sign in |  |
+| `requests` | What has been requested in Seerr, and how far it has got | – | nothing more than to sign in |  |
+| `downloads` | What is downloading now, and what was downloaded before | – | see what is downloading |  |
+| `watchlist` | Your own watchlist | Add and remove titles, and mark them as seen | nothing more than to sign in |  |
+| `profile` | Your own look and public profile | Change your look | nothing more than to sign in |  |
+| `notifications` | Notification destinations, and what was sent to them | Send a test to a destination | be sent notifications |  |
+| `keys` | The list of API keys, never the keys themselves | – | nothing more than to sign in |  |
+| `server` | The Jellyfin server: its devices, disks, log and file paths | – | see the server |  |
+| `addresses` | IP addresses, device ids and whether a play was at home, wherever they are shown | – | see network details |  |
+| `security` | Where people watch from, and the security alerts | Open alerts again, and download the location database | see network details and see everyone; *(edit)* manage FinStats as well | yes |
+| `tasks` | The scheduled tasks, and how they went | Run tasks, and change when they run | manage FinStats |  |
+| `settings` | FinStats’ settings | Change FinStats’ settings, apart from who gets in | manage FinStats |  |
+| `imports` | An import that is waiting to be matched to your users | Import history from Jellystat, Streamystats and Tautulli | manage FinStats and see everyone | yes |
+| `connections` | Everything FinStats connects to, with the addresses | – | Jellyfin administrator |  |
+| `backups` | The backups, which hold everybody’s whole history | Make a backup | Jellyfin administrator | yes |
+| `audit` | Who did what in FinStats | – | Jellyfin administrator | yes |
+| `access` | What each person may do, and who has a public profile | – | Jellyfin administrator | yes |
+
+### Endpoints for keys
+
+```jsonc
+// Key
+{ "id": 7, "name": "Home Assistant",
+  "permissions": ["now_playing:read", "tasks:edit"],   // each group once, at its highest level
+  "people": "me" | "everyone",
+  "ip_allow": ["192.168.1.0/24"], "ip_deny": [],        // addresses and ranges, as they are judged
+  "created_at", "updated_at": null, "rolled_at": null, "starts_at": null, "expires_at": null,
+  "last_used_at": null, "last_used_ip": null,
+  "user_id", "user_name", "has_image", "mine": true,
+  "lost": ["tasks:edit"] }   // listed, and no longer its maker's, so it opens nothing; "everyone" is in it too
+```
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/keys` | – | `{keys: [{id, name, scope, user_id, user_name, has_image, created_at, expires_at, last_used_at, last_used_ip, mine}]}`: the caller's live keys; a Jellyfin administrator's list holds everyone's. Never the key itself. |
-| POST | `/api/keys` | `{name (1–60), scope: "full"\|"calendar", expires_in_d?: 1..3650}` | `201 {id, key, name, scope, created_at, expires_at}`, the only time `key` is ever answered. At most 20 live keys per person (`400`). |
-| DELETE | `/api/keys/{id}` | – | `{ok: true}`; the key is gone and stops on its next request (the audit log keeps the record). Own keys, or anyone's for an administrator; `404` otherwise, and for a key already revoked. |
+| GET | `/api/keys` | – | `{keys: [Key], max: 20}`: the caller's own; everybody's for a Jellyfin administrator (through a key, only one for everyone). Never the key itself. |
+| GET | `/api/keys/permissions` | – | The selector: `{areas: [{key, label}], groups: [{key, label, area, levels: [{level, permission, what, grantable, everyone}]}], templates: [{key, label, what, permissions, people}], may_everyone, saved: [Template], saved_max: 20}`, in the reader's language. `grantable`: the caller may give a key it. `everyone`: only to a key for everyone. A template holds what the caller may give of it. `saved`: the caller's own templates, by name, each `{id, name, permissions, people, created_at}`, with every permission it was saved with that this version knows. |
+| GET | `/api/keys/verify` | – | What the key sent with the request is: `{id, name, permissions, people, starts_at, expires_at, user: {id, name}}`, `permissions` and `people` as they **work now**. `400` without a key. |
+| POST | `/api/keys` | `{name, permissions, people, ip_allow?, ip_deny?, starts_at?, expires_at?}` | `201 Key` and `key: "fs_…"`, the only time it is answered. |
+| PUT | `/api/keys/{id}` | the same, whole: what is left out is none | `Key`. Its maker alone (`403` for an administrator, `404` for anybody else). At once, for the next request and for an open live connection. |
+| POST | `/api/keys/{id}/roll` | – | `Key` and a new `key`; the old one stops at once. Its maker alone. |
+| DELETE | `/api/keys/{id}` | – | `{ok: true}`; the key is gone (the audit log keeps the record). Own keys, or anyone's for an administrator; `404` otherwise. |
+| POST | `/api/keys/templates` | `{name, permissions, people}` | `201 Template`: a template of the caller's own, to start keys from. One of the same name is replaced. It opens nothing itself, so it may hold what its maker may not give: a key made from it is checked when it is made. `400 {"error", "field"}` for `name` (1 to 60 characters), `permissions` (none, or one that does not exist) or `people`; `400` without a field at 20 templates. |
+| DELETE | `/api/keys/templates/{id}` | – | `{ok: true}`. One's own; `404` otherwise. Keys made from it stay as they are. |
 
-Both writes need a **session**: a request authenticated by a key cannot mint or revoke keys (`403`), so a leaked key
-has no successors. `last_used_at`/`last_used_ip` are written at most once a minute per key.
+`POST` and `PUT` refuse with `400 {"error", "field"}`, where `field` is the one the refusal is about: `name` (1 to 60
+characters), `permissions` (none, one that does not exist, one the caller does not hold, or one that needs `everyone` on a
+key for `me`), `people`, `ip_allow` / `ip_deny` (at most 20 each: an address, or a range such as `192.168.1.0/24`),
+`starts_at`, `expires_at` (in the past, before the start, or more than ten years away). The one without a `field`: a person
+holds at most 20 keys that have not run out.
+
+The four writes need a **session**: a request authenticated by a key cannot make, change, roll or revoke keys (`403`), so a
+leaked key has no successors. `last_used_at`/`last_used_ip` are written at most once a minute per key.
+
+**Addresses.** `ip_deny` is read first, then `ip_allow` when it names anything. The address is the one FinStats believes the
+request came from; behind a reverse proxy that is not named in `FINSTATS_TRUST_PROXY`, or that does not say whose request
+it passes on, there is none to judge and a key with either list is refused. A refusal is `403`, is not a use of the key,
+and is in the audit log as `key_refused`, once an hour per key.
+
+### What each endpoint takes
+
+What an API key needs for each endpoint. An endpoint that takes **a signed-in browser** is never opened by a key: what it
+does would outlast it. A key that holds `edit` of a group has `read` too.
+
+<!-- Written from FinStats' src/grants.rs; its QA (the api stage) holds the two together. -->
+
+| Endpoint | Takes |
+|---|---|
+| `GET /api/status` | no credential |
+| `POST /api/setup/test` | no credential |
+| `POST /api/setup` | no credential |
+| `POST /api/auth/login` | no credential |
+| `GET /api/auth/quick-connect` | no credential |
+| `POST /api/auth/quick-connect` | no credential |
+| `POST /api/auth/quick-connect/{id}` | no credential |
+| `DELETE /api/auth/quick-connect/{id}` | no credential |
+| `POST /api/auth/logout` | no credential |
+| `GET /api/auth/me` | any key |
+| `GET /api/keys/verify` | any key |
+| `GET /api/openapi.json` | any key |
+| `GET /api/changelog` | any key |
+| `GET /api/licenses` | any key |
+| `GET /api/live` | `now_playing:read` or `statistics:read` or `downloads:read` |
+| `GET /api/now-playing` | `now_playing:read` |
+| `GET /api/activity` | `activity:read` |
+| `GET /api/activity/{id}` | `activity:read` |
+| `PUT /api/activity/{id}` | `activity:edit` |
+| `GET /api/users/{id}/timeline` | `activity:read` |
+| `GET /api/summary` | `statistics:read` |
+| `GET /api/stats/overview` | `statistics:read` |
+| `GET /api/stats/top` | `statistics:read` |
+| `GET /api/stats/heatmap` | `statistics:read` |
+| `GET /api/stats/playback` | `statistics:read` |
+| `GET /api/stats/insights` | `statistics:read` |
+| `GET /api/stats/split` | `statistics:read` |
+| `GET /api/stats/spans` | `statistics:read` |
+| `GET /api/stats/files` | `statistics:read` |
+| `GET /api/stats/groups` | `statistics:read` |
+| `GET /api/users` | `statistics:read` |
+| `GET /api/users/{id}` | `statistics:read` |
+| `GET /api/users/{id}/shows` | `statistics:read` |
+| `GET /api/recap` | `recap:read` |
+| `GET /api/recap/cards/{chapter}` | `recap:read` |
+| `GET /api/recap/cards.zip` | `recap:read` |
+| `GET /api/libraries` | `library:read` |
+| `GET /api/libraries/{id}` | `library:read` |
+| `GET /api/libraries/{id}/titles` | `library:read` |
+| `GET /api/library/insights` | `library:read` |
+| `GET /api/library/recent` | `library:read` |
+| `GET /api/items/{id}` | `library:read` |
+| `GET /api/people` | `library:read` |
+| `GET /api/people/{id}` | `library:read` |
+| `GET /api/search` | `library:read` |
+| `GET /api/img/item/{id}` | `library:read` |
+| `GET /api/theme/item/{id}` | `library:read` |
+| `GET /api/img/user/{id}` | any key |
+| `GET /api/library/missing` | `library:edit` |
+| `GET /api/library/missing/{id}/candidates` | `library:edit` |
+| `POST /api/library/locate` | `library:edit` |
+| `GET /api/library/health` | `health:read` |
+| `GET /api/library/health/findings` | `health:read` |
+| `POST /api/library/health/dismiss` | `health:edit` |
+| `POST /api/library/health/undismiss` | `health:edit` |
+| `GET /api/upcoming` | `upcoming:read` |
+| `GET /api/upcoming.ics` | `upcoming:read` |
+| `GET /api/calendar.ics` | `calendar:read` |
+| `GET /api/requests` | `requests:read` |
+| `GET /api/requests/summary` | `requests:read` |
+| `GET /api/downloads` | `downloads:read` |
+| `GET /api/downloads/history` | `downloads:read` |
+| `GET /api/img/arr/{service_id}/{media_id}` | `upcoming:read` or `requests:read` or `downloads:read` |
+| `GET /api/me/watchlist` | `watchlist:read` |
+| `GET /api/me/watchlist/keys` | `watchlist:read` |
+| `POST /api/me/watchlist` | `watchlist:edit` |
+| `DELETE /api/me/watchlist/{id}` | `watchlist:edit` |
+| `POST /api/me/seen` | `watchlist:edit` |
+| `GET /api/me/appearance` | `profile:read` |
+| `PUT /api/me/appearance` | `profile:edit` |
+| `PUT /api/me/welcomed` | `profile:edit` |
+| `GET /api/me/public-profile` | `profile:read` |
+| `PUT /api/me/public-profile` | **a signed-in browser** |
+| `POST /api/me/public-profile/reset` | **a signed-in browser** |
+| `GET /api/notifications` | `notifications:read` |
+| `GET /api/notifications/history` | `notifications:read` |
+| `POST /api/notifications/targets/{id}/test` | `notifications:edit` |
+| `POST /api/notifications/targets` | **a signed-in browser** |
+| `PUT /api/notifications/targets/{id}` | **a signed-in browser** |
+| `DELETE /api/notifications/targets/{id}` | **a signed-in browser** |
+| `GET /api/keys` | `keys:read` |
+| `GET /api/keys/permissions` | `keys:read` |
+| `POST /api/keys` | **a signed-in browser** |
+| `PUT /api/keys/{id}` | **a signed-in browser** |
+| `POST /api/keys/{id}/roll` | **a signed-in browser** |
+| `DELETE /api/keys/{id}` | **a signed-in browser** |
+| `POST /api/keys/templates` | **a signed-in browser** |
+| `DELETE /api/keys/templates/{id}` | **a signed-in browser** |
+| `GET /api/server` | `server:read` |
+| `GET /api/server/capacity` | `server:read` |
+| `GET /api/jellyfin/jobs` | `server:read` |
+| `GET /api/events` | `server:read` |
+| `GET /api/security` | `security:read` |
+| `GET /api/security/alerts` | `security:read` |
+| `POST /api/security/alerts/resolve-all` | **a signed-in browser** |
+| `POST /api/security/alerts/{id}/resolve` | **a signed-in browser** |
+| `POST /api/security/alerts/{id}/reopen` | `security:edit` |
+| `POST /api/security/database` | `security:edit` |
+| `GET /api/tasks` | `tasks:read` |
+| `POST /api/tasks/{id}/run` | `tasks:edit` |
+| `PUT /api/tasks/{id}/triggers` | `tasks:edit` |
+| `DELETE /api/tasks/{id}/triggers` | `tasks:edit` |
+| `GET /api/settings` | `settings:read` |
+| `PUT /api/settings` | `settings:edit` |
+| `POST /api/settings/public-ip` | `settings:edit` |
+| `POST /api/import/jellystat` | `imports:edit` |
+| `POST /api/import/streamystats` | `imports:edit` |
+| `GET /api/import/tautulli` | `imports:read` |
+| `POST /api/import/tautulli` | `imports:edit` |
+| `DELETE /api/import/tautulli` | `imports:edit` |
+| `POST /api/import/tautulli/run` | `imports:edit` |
+| `POST /api/import/tautulli/misplaced` | `imports:edit` |
+| `GET /api/outbound` | `connections:read` |
+| `GET /api/services` | `connections:read` |
+| `POST /api/services` | **a signed-in browser** |
+| `POST /api/services/test` | **a signed-in browser** |
+| `PUT /api/services/{id}` | **a signed-in browser** |
+| `DELETE /api/services/{id}` | **a signed-in browser** |
+| `GET /api/backups` | `backups:read` |
+| `GET /api/backups/{name}` | `backups:read` |
+| `POST /api/backups` | `backups:edit` |
+| `POST /api/backups/restore` | **a signed-in browser** |
+| `PUT /api/backups/{name}` | **a signed-in browser** |
+| `POST /api/backups/{name}/restore` | **a signed-in browser** |
+| `GET /api/audit` | `audit:read` |
+| `GET /api/permissions` | `access:read` |
+| `PUT /api/permissions/defaults` | **a signed-in browser** |
+| `PUT /api/permissions/users/{id}` | **a signed-in browser** |
+| `GET /api/public-profiles` | `access:read` |
+| `DELETE /api/public-profiles/{id}` | **a signed-in browser** |
+| `GET /api/public/{token}` | no credential |
+| `GET /api/public/{token}/img/{item_id}` | no credential |
+| `GET /api/public/{token}/avatar` | no credential |
 
 ## The calendar feed
 
@@ -1649,8 +1907,9 @@ keeps it to the shows and films the caller follows.
 
 **This is the one place a credential is accepted in the address.** A subscribed calendar can send no header, so the
 feed reads `?key=` (a Bearer header works too); it **never** reads the cookie, so a link cannot open a feed in a
-browser that happens to be signed in. Only a `calendar`-scoped key is taken from the address (2.3.1); a `full` key opens
-the feed in the header. Titles Jellyfin hides from the key's owner are left out.
+browser that happens to be signed in. Only a key whose one permission is `calendar:read` is taken from the address, which
+every log on the way keeps; any other key with `calendar:read` opens the feed in the header. A key that can stand in an
+address can never be changed into more (`400`): make another. Titles Jellyfin hides from the key's owner are left out.
 
 The answer is `text/calendar; charset=utf-8`, `Cache-Control: private, no-store`, CRLF line ends, folded at 75 octets:
 
@@ -1693,7 +1952,9 @@ went. Reads leave none. `GET /api/audit` pages through it.
 ```
 
 Kinds: `sign_in`, `sign_in_failed` (the name as typed, outcome `failed`), `sign_in_refused` (a valid password but no
-right to sign in), `sign_out`, `setup_completed`, `key_created`, `key_revoked`, `key_used` (a key's first use),
+right to sign in; `detail` of both is `{"via": "quick_connect"}` when it was with a code, 2.5), `sign_out`, `setup_completed`, `key_created` (its name, permissions, people, addresses and times), `key_changed` (what changed, with `from` and `to`),
+`key_rolled`, `key_revoked`, `key_used` (a key's first use), `key_refused` (used from an address it may not be used from;
+outcome `refused`, once an hour per key),
 `setting_changed` (only the keys that changed, with `from` and `to`; settings hold no secret), `task_schedule_changed`, `permissions_changed`,
 `service_added|changed|removed` (kind and name, never the address or key), `target_added|changed|removed` (name,
 channel, whose), `backup_made` (no actor when the schedule wrote it) / `backup_restored` / `backup_deleted` /
@@ -1959,8 +2220,10 @@ as it is, for scripts and as the fallback.
 
 `GET /api/live` with `Upgrade: websocket`, and `?lang=` with a language tag (`?lang=nb-NO`) for the language its frames speak (a WebSocket carries no header
 of the page's own; otherwise as any request). Credentials are the session cookie, or `Authorization: Bearer fs_…` for a
-client that is not a browser; **never a key in the address** (the calendar feed's `?key=` is that feed's alone) and never
-a calendar key (`403`). An `Origin` that is not FinStats' own is refused (`403`), exactly as for a write, so a page on
+client that is not a browser; **never a key in the address** (the calendar feed's `?key=` is that feed's alone). With a key
+each topic is the permission its own endpoint takes (`now_playing:read`, `downloads:read`, and `statistics:read` for
+`summary`), and a key with none of them is `403`; changed, its open connection hears `denied` for what it lost and is sent
+what it was given, and rolled or revoked it is closed with `4401`. An `Origin` that is not FinStats' own is refused (`403`), exactly as for a write, so a page on
 another site cannot open it with the cookie its browser would attach; behind a reverse proxy `X-Forwarded-Host` counts
 only with `FINSTATS_TRUST_PROXY`. `X-Forwarded-Proto: wss` counts as `https` (2.4.0), as some proxies write the socket's own scheme. No credential `401`, a request that is not an upgrade `426`. One person holds at most
 20 connections (a tab each): the twenty-first is let in and their oldest is closed with code `4429`, as the oldest
@@ -2099,6 +2362,12 @@ and none is every library. The Libraries page and each library's own page pick t
 The welcome is asked once a person, whichever browser they first sign in on; what it asks (the language, the formats, the
 colours, the layout) stays each browser's own choice.
 
+`GET /api/auth/me` → `user.now_playing` (2.5.0): how many streams `/api/now-playing` shows this person now, so a page can open
+at the size it will have; `null` through a key that may not read it.
+
+`user.first_day` (2.5.0): the day their history begins on (`"2025-03-01"`, the server's time zone), their own without
+`see_everyone`; `null` while nothing has been played, and through a key without `statistics:read`.
+
 `GET /api/auth/me` → `user.welcomed`: whether this person has been through it, on any browser. `PUT /api/me/welcomed`
 (no body) → `{"welcomed": true}`: the caller has been, and nobody else; doing it again changes nothing. Anyone signed in;
 recorded once in the audit log as `welcomed`. It travels in a backup, and a restore keeps one this install already has.
@@ -2125,16 +2394,18 @@ everybody's), `/api/users/{id}/shows`, Library health and Capacity (files, for `
 
 ## Writes a key may not make
 
-A request with an API key is refused `403` on anything that would outlast the key: `PUT /api/permissions/defaults`,
+Whatever permissions it has (the endpoints that are only ever this take **a signed-in browser** in *What each endpoint
+takes*), a request with an API key is refused `403` on anything that would outlast the key: `PUT /api/permissions/defaults`,
 `PUT /api/permissions/users/{id}`, `PUT /api/settings` naming `allow_user_login`, `default_permissions`, `public_url`,
 `public_profiles` or `jellyfin_public_url`, both backup restores, `POST /api/services`, `PUT` and `DELETE /api/services/{id}`,
 `POST /api/services/test`, `POST /api/notifications/targets`, `PUT /api/notifications/targets/{id}`,
-`DELETE /api/notifications/targets/{id}`, and (as before) `POST /api/keys`, `DELETE /api/keys/{id}` and the owner's side
-of a public profile. So is anything that would switch off what notices a leaked key, or the backups that would undo what
+`DELETE /api/notifications/targets/{id}`, `DELETE /api/public-profiles/{id}` (2.5.0), and (as before) every write to
+`/api/keys` and the owner's side of a public profile. So is anything that would switch off what notices a leaked key, or the backups that would undo what
 it did: `PUT /api/settings` changing `backup_keep`, `backup_every_d`, `merge_window_s`, `home_addresses`,
 `travel_speed_kmh`, `travel_min_km` or the schedule of `sync_users`, `sync_events` or `backup` (sent unchanged they pass; a schedule left out is changed),
 `PUT` and `DELETE /api/tasks/{id}/triggers` for those three jobs, `POST /api/security/alerts/resolve-all`,
-`POST /api/security/alerts/{id}/resolve` (2.3.3; before, only with `mute`), and `PUT /api/backups/{name}` with `deleted: true`.
+`POST /api/security/alerts/{id}/resolve` (2.3.3; before, only with `mute`), and `PUT /api/backups/{name}` (2.5.0; before,
+only with `deleted: true`).
 
 ## Work started by hand waits its minute
 
@@ -2146,7 +2417,8 @@ and 12 words of `q`.
 
 ## Smaller changes
 
-- `GET /api/settings`: `jellyfin_url` and `geoip.folder` only for a Jellyfin administrator; `home_addresses` and
+- `GET /api/settings`: `jellyfin_url` and `geoip.folder` only for a Jellyfin administrator (with a key, one that also has
+  `connections:read`; so for `problems[].error` of the queue and the fallback of `jellyfin_details` below); `home_addresses` and
   `known_home_addresses` only with `see_network`.
 - `GET /api/recap`: `rank` is `null` without `see_everyone`.
 - `GET /api/server/capacity`: `by_day` without `see_everyone` (*v2.3: Capacity*).
@@ -2217,3 +2489,94 @@ is downloaded the same way; a namesake's never is. The task's message counts the
 picture anywhere, and the unanswered; it fails after five unanswered in a row before any was
 answered. `sync_changes` starts afterwards and brings the new portraits in. Audited as `task_run`. These are the only
 requests FinStats makes that change anything on Jellyfin, besides creating its API key during setup.
+
+# v2.5: MCP
+
+`POST /mcp`, at the root and not under `/api`, is the same API for AI assistants, in the Model Context Protocol. It takes
+the same keys (`Authorization: Bearer fs_…`, never a cookie) and the same permissions: a tool is a request to the routes
+here with the caller's own key, and `tools/list` names only the tools that key opens. `GET` and `DELETE` are `405`, a
+request without a working key is `401` with `WWW-Authenticate: Bearer`, one whose `Origin` is not FinStats' own is `403`,
+a body past 256 KB `413`, and a key that calls more than 300 tools a minute is told to wait. `/.well-known/{path}`, where
+a client answered `401` looks for a sign-in server, is a bare `404`: there is none. Setting it up, the tools and what each
+takes: [AI assistants (MCP)](mcp.md).
+
+# v2.5: Signing in with Quick Connect
+
+A code approved in Jellyfin instead of a password typed into FinStats. All four routes are public and take no body, and all but the
+`DELETE` answer `409` while FinStats is not set up.
+
+`GET /api/auth/quick-connect` → `{"enabled": true}`. `false` when Quick Connect is switched off in Jellyfin, and when Jellyfin
+cannot say. Jellyfin is asked at most once a minute, so a switch thrown there shows here a little later.
+
+`POST /api/auth/quick-connect` asks for a code and sets a cookie:
+
+```jsonc
+{"id": "5f0c…",            // FinStats' own name for the attempt, 32 hex characters
+ "code": "482915",         // what to type into Jellyfin: the user menu, Quick Connect
+ "expires_at": 1797273600} // ten minutes after it was asked for, as Jellyfin keeps it
+```
+
+The cookie (`finstats_quick`, or `__Host-finstats_quick` on https; `HttpOnly`, `SameSite=Strict`, ten minutes) says which
+browser began it, and a browser has one attempt: asking again ends the one before. `409` Quick Connect is off in Jellyfin,
+`429` too many codes (below), `502` Jellyfin could not be reached.
+
+`POST /api/auth/quick-connect/{id}`, with that cookie, asks whether the code has been approved. Every two seconds is enough:
+
+| Answer | Meaning |
+|---|---|
+| `200 {"state": "waiting"}` | Not yet. |
+| `200 {"user": …}` and the session cookie | Approved: the same answer as `POST /api/auth/login`. The id is used up. |
+| `403` | Approved by somebody who may not use FinStats, or whom Jellyfin keeps to the home network and who is not there. The id is used up. |
+| `404` | Run out, used, given up, replaced by a newer code, another browser's, or never an id at all: one answer for all of them. |
+| `409` | Quick Connect was switched off in Jellyfin. The id is used up. |
+| `502` | Jellyfin could not be reached. The code may still be good: ask again. |
+
+`DELETE /api/auth/quick-connect/{id}` gives the code up. `{"ok": true}` whether or not there was one.
+
+Limits: 10 codes in five minutes for an address (an IPv6 /64) and 50 for an IPv6 /48, counted apart from passwords; a question
+about an id that is not there counts as one, and a sign-in that works is not counted. At most 5 codes wait at once for an
+address, 15 for a /48 and 60 in all. Past any of them: `429`. Jellyfin is asked about a code at most once a second; asked more
+often, FinStats answers `waiting` by itself.
+
+## While the database is updated (2.5.0)
+
+An update that changes the structure of the database (2.5.0 does, once) can take from a second to minutes. FinStats
+listens from the first moment and answers with a screen that says how far it is, instead of nothing answering until it
+is done. While that runs, and only then:
+
+| Request | Answer |
+|---|---|
+| any page | The update's page (`200`, HTML). It asks `/api/update` and opens the address it was asked for when FinStats is up. |
+| `GET /api/status` | `200 {"updating": true, "failed": false, "version": "2.5.0"}`, so a health check finds a server that is up; `503` with `"failed": true` once the update has stopped and waits for somebody. |
+| `GET /api/update` | Below. |
+| `POST /api/update/retry` | `202 {"ok": true}` when the update had stopped: it is tried again, as a restart would. `409` while it runs. Refused from another site, as every write is. |
+| anything else under `/api`, and `/mcp` | `503 {"error": "…", "updating": true}` with `Retry-After`. |
+
+When the update is done all of this is gone: `/api/update` is `404` and `/api/status` is its usual self, which is how a
+script tells that FinStats is up.
+
+`GET /api/update`:
+
+```jsonc
+{"state": "running",              // running | done | failed
+ "from": "2.4.1", "to": "2.5.0",
+ "share": 0.42,                   // of the whole, 0 to 1, never going back
+ "steps": [                       // always these seven, in this order
+   {"key": "copy",                // copy | server | plays | library | accounts | indexes | check
+    "state": "done",              // waiting | running | done | failed
+    "fraction": 1.0,              // of this step
+    "seconds": 0.2,
+    "done": 1, "of": 1},          // only to a signed-in browser; "rate" (plays a second) too, on plays while it runs
+   …],
+ "weights": [0.10, 0.03, …],      // each step's part of the whole, in the same order
+ "started_at": 1797273600, "finished_at": null, "elapsed_s": 12.4,
+ "plays": 4291,                   // signed in, once it is done
+ "failed": {"kind": "disk",       // disk | other; only when it stopped
+            "needs_bytes": 0, "free_bytes": 0,   // signed in
+            "said": "…"}}         // an administrator's browser: what the error said
+```
+
+Who is asking is read from the session cookie against the database as it was before the update, since nobody can sign in
+while it runs. A stranger is told how far it is and never how much there is: no counts, no sizes, no error text. An API
+key is a stranger here.
+
