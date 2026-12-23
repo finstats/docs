@@ -21,7 +21,9 @@ FinStats holds who watched what, when and from where. This is what it does with 
   **Settings → System → Outbound connections** lists every destination FinStats can reach and whether it is
   switched on, so the promise is one you can check rather than one you have to take. The Security map needs a geolocation database; downloading it is
   off until you ask for it, and addresses are always looked up on your own machine. Sonarr, Radarr and Seerr
-  are reached at the addresses you enter; your download client is never contacted. Of Jellyfin, FinStats asks one thing about a particular
+  are reached at the addresses you enter; your download client is never contacted. TMDB, if you connect it for the
+  recommendations, is asked one thing a few times a day: what is trending this week, the same question from every server,
+  with nothing about you or your library in it. Of Jellyfin, FinStats asks one thing about a particular
   person: for somebody whose account Jellyfin limits by rating or tags, which titles Jellyfin lists for them (ids only),
   so that FinStats shows them no more than Jellyfin does.
 - **Notifications go where you send them, and nowhere else.** FinStats can tell you when something happens
@@ -34,6 +36,6 @@ FinStats holds who watched what, when and from where. This is what it does with 
   conversation. The key decides what that can be: your own data or everybody's, which parts of it, and for how long.
 - **Read-only.** FinStats never changes anything on your Jellyfin server and never starts a library scan. The one
   exception is a job only an administrator can start, **Fetch missing portraits** (since 2.4.0), which asks Jellyfin to
-  download pictures for people who have none. The services you connect (Sonarr, Radarr, Seerr) are only ever read.
+  download pictures for people who have none. The services you connect (Sonarr, Radarr, Seerr, TMDB) are only ever read.
 
 How FinStats protects these things in practice is the [security model](security.md).

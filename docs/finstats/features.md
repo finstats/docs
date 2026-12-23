@@ -165,6 +165,18 @@ says where it stands now: on the server, 5 of 26 episodes, requested, coming up 
 something you were waiting for arrives, FinStats can tell you. Nobody else sees your list, an administrator
 included, and nothing is written to Jellyfin, Seerr, Sonarr or Radarr.
 
+## Something to watch next
+**For you** (under You in the menu) picks films and shows from your own library for each person, from what they watched,
+how far they got and what they said about it: the genres, people, studios, tags, decades and franchises they come back to.
+Films and shows are two lists. A new draw each time, or the best matches in order; a genre to narrow it; like and dislike;
+and **Do not recommend** for a title or a whole genre, said first with what it would hide, and undone in one press. Press a
+match to see why it is one: which of the things you watched it shares, and with how many. Nobody else sees your picks.
+
+The **FinStats Recommendations** plugin for Jellyfin puts the same picks on Jellyfin's home screen in the web app, each
+person's own and in their own language: picked for you, new, newest, trending (from TMDB or Seerr), favourite genres,
+next in a franchise and seasons of your own, such as Christmas. Its key in FinStats needs only *Jellyfin plugin: Edit*
+over everybody's data. Jellyfin's own rows stay as they are, and every other app is unchanged.
+
 ## Your year in review
 
 <img src="../../assets/screenshots/recap.png" alt="Recap: Your 2025, replayed. The top posters fanned out beside the headline, above a waveform of the year with one bar per week" width="100%">

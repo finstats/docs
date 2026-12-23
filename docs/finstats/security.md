@@ -251,7 +251,7 @@ existed, so adding one cannot replay a year of history at you.
 - **Mail is encrypted or it does not go.** `smtps://` is encrypted from the first byte; `smtp://` starts plain and must upgrade with
   STARTTLS before anything is said. There is no third setting, and no path by which your mail password is sent in the clear.
 
-**Settings → System → Outbound connections** lists both of the outside requests above, your Jellyfin, every Sonarr, Radarr or Seerr you have connected,
+**Settings → System → Outbound connections** lists both of the outside requests above, your Jellyfin, every Sonarr, Radarr, Seerr or TMDB you have connected,
 and every notification destination: what each is for, whether it is switched on, and when it last answered or last took a message. It is built
 from what FinStats already keeps, so the list itself learns nothing; it exists so that the paragraphs above are something you can check rather
 than something you have to believe.
@@ -263,8 +263,9 @@ Failed sign-ins on an account are one warning in each quarter of an hour, and be
 against an account only when it was typed whole. Names that are no account are one notice a quarter of an hour that
 names nobody, so a flood of them can neither bury the alerts nor hide a real sign-in.
 
-**The services you connect.** Under **Settings → Connections** a Jellyfin administrator can point FinStats at Sonarr, Radarr and Seerr. These are
-requests to addresses *you* enter, normally on your own network; FinStats contacts nothing on its own account, and the two outside requests above
+**The services you connect.** Under **Settings → Connections** a Jellyfin administrator can point FinStats at Sonarr, Radarr and Seerr, and at TMDB for what is trending. These are
+requests to addresses *you* enter, normally on your own network (TMDB is on the internet, and is asked only for this week's
+trending films and shows, never anything about your library or the people in it); FinStats contacts nothing on its own account, and the two outside requests above
 stay the only ones it makes by itself. (Notification destinations are addresses you enter too; see below.) Your download client is not connected to FinStats at all: Sonarr and Radarr already talk to it, and FinStats reads their
 queues instead.
 - **Read-only.** FinStats sends `GET` to these services and nothing else: there is no code in it that could approve a request, start a search,
