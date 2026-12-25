@@ -1702,10 +1702,12 @@ where its maker sees everyone; a `calendar` one has `calendar:read`. They can be
 | `requests` | What has been requested in Seerr, and how far it has got | – | nothing more than to sign in |  |
 | `downloads` | What is downloading now, and what was downloaded before | – | see what is downloading |  |
 | `watchlist` | Your own watchlist | Add and remove titles, and mark them as seen | nothing more than to sign in |  |
+| `recommendations` | What is recommended to you, and why | Thumbs, ratings, blocks and preferences, and how random it is | nothing more than to sign in |  |
 | `profile` | Your own look and public profile | Change your look | nothing more than to sign in |  |
 | `notifications` | Notification destinations, and what was sent to them | Send a test to a destination | be sent notifications |  |
 | `keys` | The list of API keys, never the keys themselves | – | nothing more than to sign in |  |
 | `server` | The Jellyfin server: its devices, disks, log and file paths | – | see the server |  |
+| `plugin` | Everybody’s rows for the FinStats Recommendations plugin’s home screen | The same, asked with the seasons of the plugin’s settings | Jellyfin administrator | yes |
 | `addresses` | IP addresses, device ids and whether a play was at home, wherever they are shown | – | see network details |  |
 | `security` | Where people watch from, and the security alerts | Open alerts again, and download the location database | see network details and see everyone; *(edit)* manage FinStats as well | yes |
 | `tasks` | The scheduled tasks, and how they went | Run tasks, and change when they run | manage FinStats |  |
@@ -1833,6 +1835,20 @@ does would outlast it. A key that holds `edit` of a group has `read` too.
 | `POST /api/me/watchlist` | `watchlist:edit` |
 | `DELETE /api/me/watchlist/{id}` | `watchlist:edit` |
 | `POST /api/me/seen` | `watchlist:edit` |
+| `GET /api/me/recommendations` | `recommendations:read` |
+| `GET /api/me/recommendations/why/{item_id}` | `recommendations:read` |
+| `GET /api/me/recommendations/feedback/{item_id}` | `recommendations:read` |
+| `GET /api/me/recommendations/blocks` | `recommendations:read` |
+| `GET /api/me/recommendations/blocks/preview` | `recommendations:read` |
+| `GET /api/me/recommendations/preferences` | `recommendations:read` |
+| `GET /api/me/recommendations/settings` | `recommendations:read` |
+| `GET /api/me/recommendations/features` | `recommendations:read` |
+| `POST /api/me/recommendations/opened` | `recommendations:edit` |
+| `PUT /api/me/recommendations/feedback/{item_id}` | `recommendations:edit` |
+| `POST /api/me/recommendations/blocks` | `recommendations:edit` |
+| `DELETE /api/me/recommendations/blocks` | `recommendations:edit` |
+| `PUT /api/me/recommendations/preferences` | `recommendations:edit` |
+| `PUT /api/me/recommendations/settings` | `recommendations:edit` |
 | `GET /api/me/appearance` | `profile:read` |
 | `PUT /api/me/appearance` | `profile:edit` |
 | `PUT /api/me/welcomed` | `profile:edit` |
@@ -1854,6 +1870,8 @@ does would outlast it. A key that holds `edit` of a group has `read` too.
 | `POST /api/keys/templates` | **a signed-in browser** |
 | `DELETE /api/keys/templates/{id}` | **a signed-in browser** |
 | `GET /api/server` | `server:read` |
+| `GET /api/plugin/home` | `plugin:read` |
+| `POST /api/plugin/home` | `plugin:edit` |
 | `GET /api/server/capacity` | `server:read` |
 | `GET /api/jellyfin/jobs` | `server:read` |
 | `GET /api/events` | `server:read` |
@@ -2580,3 +2598,52 @@ Who is asking is read from the session cookie against the database as it was bef
 while it runs. A stranger is told how far it is and never how much there is: no counts, no sizes, no error text. An API
 key is a stranger here.
 
+# v2.6: Recommendations
+
+Films and shows each person might like, worked out from what they watched and how far they got, what they said about
+it, and the library's genres, people, studios, tags, decades, languages and franchises. Films and shows are two lists,
+never one. Everything under `/api/me/recommendations` acts on the caller alone and takes no `user_id`, and holds only
+what Jellyfin lets the caller see. A title's id is as everywhere (`1:c41d…`, or bare for the first server).
+
+| Method | Path | Body / query | Answer |
+|---|---|---|---|
+| GET | `/api/me/recommendations` | `kind=movie\|show`, `count` (10), `feature` (`genre:action`), `seen=1` (what they watched may come too), `collections=0` (no collection cards), `best=1` (the best matches in order, not a draw) | `{items: [Item], feature_blocked, computed_at}`. A draw is new each time; `feature_blocked` says the filter is something they blocked. |
+| GET | `/api/me/recommendations/why/{item_id}` | – | `{id, name, kind, match, seen, reasons: [{feature, kind, label, points, watched, examples}], rating, rating_points, watchlist}`; `404` for a title with no score. |
+| POST | `/api/me/recommendations/opened` | `{item_id}` | `{ok: true}`: they opened a title they were shown, so it is not tired. |
+| GET / PUT | `/api/me/recommendations/feedback/{item_id}` | `{thumb: -1\|0\|1, rating: 1..5\|null}` | `{thumb, rating}`. Both empty forgets it. |
+| GET | `/api/me/recommendations/blocks` | – | `{blocks: [{target, label, at}]}`, "Do not recommend". |
+| GET | `/api/me/recommendations/blocks/preview` | `target` | `{target, label, movies, shows}`: what a block would hide, for the warning before it. |
+| POST / DELETE | `/api/me/recommendations/blocks` | `{target}` / `?target=` | `{ok: true}`. A target is a title (`title:<id>`) or a feature (`genre:horror`, `tag:christmas`). |
+| GET / PUT | `/api/me/recommendations/preferences` | `{feature, level}`: love 2, like 1, dislike -1, avoid -2, 0 forgets | `{preferences: [{feature, label, level, at}]}` / `{ok: true}` |
+| GET / PUT | `/api/me/recommendations/settings` | `{randomness: 0..100\|null, wildcard_pct: 0..50\|null}`, null is the server's | `{randomness, wildcard_pct, own_randomness, own_wildcard_pct, server_randomness, server_wildcard_pct}` / `{ok: true}` |
+| GET | `/api/me/recommendations/features` | `kind`, `of` (`genre`), `q` | `{features: [{feature, kind, label, movies, shows}]}`: what can be filtered on, preferred or blocked. |
+
+`Item` is `{id, name, type, year, runtime_s, community_rating, image_tag, backdrop_tag, genres, seen, match}`, `match`
+from 0 to 100: the share of what the person has not watched in that list that the title beats, so their best unwatched
+match is 100. Films of one Jellyfin collection come as one item `{id, type: "BoxSet", name, poster_id, genres, seen, match,
+items: [Item]}`, unless `collections=0`.
+
+The server's defaults are the settings `recommend_randomness` (35) and `recommend_wildcard_pct` (10).
+
+## `GET /api/plugin/home` and `POST /api/plugin/home` 🔒: the rows of the Jellyfin plugin
+
+Everybody's rows in one answer, for the FinStats Recommendations plugin, which keeps a copy and draws them on Jellyfin's
+home screen. Only a Jellyfin administrator's (a key with `plugin:read`, or `plugin:edit` for the `POST`, and everybody's
+data), and only titles, never the reasons. Ids here are Jellyfin's own, without the server, since the plugin runs inside
+it. `POST` takes the plugin's seasons, all of them, up to 20:
+`{seasons: [{key, title, genres, tags, watched, kinds: "movie"|"show"|"both"}]}`. Which are on today is the plugin's
+business, by its own calendar; FinStats only fills them.
+
+```jsonc
+{"version": 1, "generated_at": 1797273600,
+ "users": {"<jellyfin user id>": {"rows": [
+   {"key": "picks-movie",            // picks-, new-, newest-, trending-, best-movie|show, franchise, genre-movie|show:<genre>, season:<key>
+    "kind": "movie",                 // movie | show | both
+    "title": "Picked for you",       // in the language of the request
+    "titles": {"en-GB": "…", "nb-NO": "…"},   // in every language FinStats speaks, by tag
+    "draws": [["<item id>", …], …],  // a row of picks is drawn three times, shown in turn
+    "watched": false}]}}}            // true: what they watched may be in it
+```
+
+A row of fewer than three titles is left out. New is added in the last 30 days, and a person gets up to five rows of
+their favourite genres in each list.
